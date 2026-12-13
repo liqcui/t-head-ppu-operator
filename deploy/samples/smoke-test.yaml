@@ -5,16 +5,16 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: ppu-smoke-test
-  namespace: ppu-system
+  namespace: thead-operator
   labels:
     app: ppu-smoke-test
 spec:
   restartPolicy: Never
   nodeSelector:
-    ppu.example.com/gpu.installed: "true"
+    ppu.alibabacloud.com/gpu.installed: "true"
   containers:
     - name: smoke
-      image: busybox:1.36
+      image: harbor.isuanova.com/t-head/ppu/busybox:1.36
       command: ["/bin/sh", "-c"]
       args:
         - |

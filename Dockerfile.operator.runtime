@@ -1,0 +1,20 @@
+# Runtime-only operator image for air-gapped environments.
+#
+# Use this when the multi-stage build cannot reach Docker Hub for the golang
+# builder image. It copies the already-built static binary from bin/.
+#
+#   make build
+#   docker build -f Dockerfile.operator.runtime \
+#     --build-arg BASE_IMAGE=docker.m.daocloud.io/library/ubuntu:24.04 \
+#     -t harbor.isuanova.com/t-head/ppu/t-head-gpu-operator:v0.1.9 .
+ARG BASE_IMAGE=docker.m.daocloud.io/library/ubuntu:24.04
+FROM ${BASE_IMAGE}
+
+LABEL org.opencontainers.image.title="t-head-gpu-operator" \
+      org.opencontainers.image.description="Control plane for T-Head Zhenwu PPU on Kubernetes" \
+      org.opencontainers.image.source="https://github.com/liqcui/t-head-ppu-operator" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY bin/t-head-gpu-operator /t-head-gpu-operator
+USER 65532:65532
+ENTRYPOINT ["/t-head-gpu-operator"]

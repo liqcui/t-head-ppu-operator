@@ -1,0 +1,60 @@
+# Allocate exactly one PPU and prove the container only sees that card.
+#
+# Important: do NOT mount host /dev here. The device plugin's Allocate
+# response is the only source of /dev/alixpu* nodes in this pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ppu-allocation-test
+  namespace: thead-operator
+  labels:
+    app: ppu-allocation-test
+spec:
+  restartPolicy: Never
+  nodeSelector:
+    ppu.alibabacloud.com/gpu.ready: "true"
+  containers:
+    - name: test
+      image: harbor.isuanova.com/t-head/ppu/t-head-gpu-agent:v0.1.9
+      imagePullPolicy: IfNotPresent
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          set -e
+          echo "POD=$HOSTNAME"
+          echo "PPU_VISIBLE_DEVICES=${PPU_VISIBLE_DEVICES:-<unset>}"
+          echo "PPU_DEVICE_UUIDS=${PPU_DEVICE_UUIDS:-<unset>}"
+          echo "== /dev =="
+          ls -l /dev/alixpu* || true
+          test -c /dev/alixpu
+          test -c /dev/alixpu_ctl
+          ls /dev/alixpu_ppu* >/dev/null
+          echo "== ppu-smi -L =="
+          export LD_LIBRARY_PATH=/opt/PPU_SDK/ppu-smi/lib:/opt/PPU_SDK/targets/x86_64-linux/lib
+          /opt/PPU_SDK/ppu-smi/bin/ppu-smi -L || true
+          echo "== allocation test passed =="
+          sleep 600
+      resources:
+        limits:
+          alibabacloud.com/ppu: 1
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: ppu-sdk
+          mountPath: /opt/PPU_SDK
+          readOnly: true
+        - name: sys
+          mountPath: /sys
+          readOnly: true
+  volumes:
+    - name: ppu-sdk
+      hostPath:
+        path: /opt/PPU_SDK
+        type: Directory
+    - name: sys
+      hostPath:
+        path: /sys
+        type: Directory

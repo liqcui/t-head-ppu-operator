@@ -1,6 +1,7 @@
 package v1alpha1
 
 import (
+	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
@@ -38,25 +39,27 @@ const (
 // Reason values are a closed vocabulary. Never put free text here; free text
 // belongs in Message. Alerting and dashboards match on Reason.
 const (
-	ReasonNone                  = "None"
-	ReasonDependencyNotReady    = "DependencyNotReady"
-	ReasonDriverMissing         = "DriverMissing"
-	ReasonDriverVersionTooOld   = "DriverVersionTooOld"
-	ReasonDeviceCountMismatch   = "DeviceCountMismatch"
-	ReasonPluginNotRegistered   = "PluginNotRegistered"
-	ReasonSharedControlMissing  = "SharedControlNodeMissing"
-	ReasonDuplicateResource     = "DuplicateResourceOwner"
-	ReasonImagePullFailed       = "ImagePullFailed"
-	ReasonRenderFailed          = "RenderFailed"
-	ReasonApplyFailed           = "ApplyFailed"
-	ReasonValidationFailed      = "ValidationFailed"
-	ReasonValidationSucceeded   = "ValidationSucceeded"
-	ReasonAwaitingFirstRollout  = "AwaitingFirstRollout"
-	ReasonNoPPUNode             = "NoPPUNode"
-	ReasonComponentNotReady     = "ComponentNotReady"
-	ReasonPodsNotReady          = "PodsNotReady"
-	ReasonNotFound              = "NotFound"
-	ReasonStatusFailed          = "StatusFailed"
+	ReasonNone                    = "None"
+	ReasonDependencyNotReady      = "DependencyNotReady"
+	ReasonDriverMissing           = "DriverMissing"
+	ReasonDriverVersionTooOld     = "DriverVersionTooOld"
+	ReasonDriverInstallerNotReady = "DriverInstallerNotReady"
+	ReasonDeviceCountMismatch     = "DeviceCountMismatch"
+	ReasonPluginNotRegistered     = "PluginNotRegistered"
+	ReasonSharedControlMissing    = "SharedControlNodeMissing"
+	ReasonDuplicateResource       = "DuplicateResourceOwner"
+	ReasonImagePullFailed         = "ImagePullFailed"
+	ReasonRenderFailed            = "RenderFailed"
+	ReasonApplyFailed             = "ApplyFailed"
+	ReasonValidationFailed        = "ValidationFailed"
+	ReasonValidationSucceeded     = "ValidationSucceeded"
+	ReasonAwaitingFirstRollout    = "AwaitingFirstRollout"
+	ReasonNoPPUNode               = "NoPPUNode"
+	ReasonComponentNotReady       = "ComponentNotReady"
+	ReasonComponentError          = "ComponentError"
+	ReasonPodsNotReady            = "PodsNotReady"
+	ReasonNotFound                = "NotFound"
+	ReasonStatusFailed            = "StatusFailed"
 )
 
 // ComponentSpec is the common shape shared by every component. Keeping one
@@ -111,14 +114,17 @@ type NodeFeatureSpec struct {
 type DriverSpec struct {
 	ComponentSpec `json:",inline"`
 
-	// Mode is "host" (default) or "managed".
+	// Mode is "host" (default), "managed", or "auto".
 	//
 	// host    -> validate that the KMD provided by the install image is
 	//            present and healthy; never load, unload or upgrade it.
-	// managed -> install the KMD in a privileged DaemonSet. Only appropriate
-	//            when no install image owns the driver. Off by default because
-	//            two driver owners is worse than zero.
-	// +kubebuilder:validation:Enum=host;managed
+	// managed -> install the KMD in a privileged DaemonSet.
+	// auto    -> install only when /sys/module/alixpu is absent; if the host
+	//            already has a driver, reuse it (pre-install path).
+	//
+	// "auto" is the recommended mode for mixed fleets: it is idempotent and
+	// never replaces a working host driver.
+	// +kubebuilder:validation:Enum=host;managed;auto
 	// +optional
 	Mode string `json:"mode,omitempty"`
 
@@ -127,9 +133,21 @@ type DriverSpec struct {
 	// +optional
 	MinVersion string `json:"minVersion,omitempty"`
 
-	// ManagedImage is used only when Mode=managed.
+	// ManagedImage is the privileged installer image used only when
+	// Mode=managed or Mode=auto and the host has no driver. It must contain
+	// modprobe/insmod or a vendor installer at /opt/ppu-driver/install.sh.
 	// +optional
 	ManagedImage string `json:"managedImage,omitempty"`
+
+	// InstallCommand overrides the installer entrypoint. Defaults to
+	// ["/bin/sh","-c",<built-in script>].
+	// +optional
+	InstallCommand []string `json:"installCommand,omitempty"`
+
+	// InstallArgs are passed to InstallCommand (or used as the script when
+	// InstallCommand is empty).
+	// +optional
+	InstallArgs []string `json:"installArgs,omitempty"`
 }
 
 // DevicePluginSpec configures the device plugin component.
@@ -154,6 +172,11 @@ type DevicePluginSpec struct {
 	// the recommended default: device nodes are the only source of truth.
 	// +optional
 	SDKPath string `json:"sdkPath,omitempty"`
+
+	// SDKLibPath is prepended to LD_LIBRARY_PATH for ppu-smi. Empty
+	// auto-derives from SDKPath (the SDK's ppu-smi/lib and targets/*/lib).
+	// +optional
+	SDKLibPath string `json:"sdkLibPath,omitempty"`
 }
 
 // LabelerSpec configures node labelling. The labeler runs on every node,
@@ -181,6 +204,42 @@ type MetricsSpec struct {
 	// +kubebuilder:validation:Maximum=65535
 	// +optional
 	Port int32 `json:"port,omitempty"`
+
+	// Config is an optional host path to a CSV whitelist for the built-in
+	// exporter. The first column is the metric family; '#' starts a comment.
+	// Empty exposes all families.
+	// +optional
+	Config string `json:"config,omitempty"`
+}
+
+// ExporterSpec configures the optional official PPU exporter DaemonSet
+// (DCGM/AI Stack compatible). It is separate from the lightweight exporter
+// embedded in the agent: use one or both depending on the metrics you need.
+type ExporterSpec struct {
+	ComponentSpec `json:",inline"`
+
+	// Port is the metrics port exposed by the exporter. Defaults to 9400,
+	// which matches the official ppu-exporter.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
+	// +optional
+	Port int32 `json:"port,omitempty"`
+
+	// MetricsConfig is the DCGM metrics CSV path inside the image. Empty uses
+	// the official image default.
+	// +optional
+	MetricsConfig string `json:"metricsConfig,omitempty"`
+
+	// PodResources mounts /var/lib/kubelet/pod-resources so the exporter can
+	// add pod/namespace labels where the image supports it.
+	// +optional
+	PodResources bool `json:"podResources,omitempty"`
+
+	// RuntimeSocket is the container runtime socket mounted when
+	// PodResources is true. Defaults to /run/containerd/containerd.sock.
+	// Set to "-" to skip the socket mount.
+	// +optional
+	RuntimeSocket string `json:"runtimeSocket,omitempty"`
 }
 
 // TopologySpec configures NUMA/PCIe topology annotation. There is no
@@ -200,6 +259,52 @@ type ValidatorSpec struct {
 	TestImage string `json:"testImage,omitempty"`
 }
 
+// CommonSpec is merged into every DaemonSet and Job the operator renders.
+// It exists so that cluster-wide knobs (tolerations, image pull secrets,
+// resources, labels) are written once instead of being duplicated on seven
+// near-identical component structs. Per-component fields still win.
+type CommonSpec struct {
+	// NodeSelector is merged with each component's own selector. The component
+	// selector wins on key collisions.
+	// +optional
+	NodeSelector map[string]string `json:"nodeSelector,omitempty"`
+
+	// Tolerations replace the component defaults when non-empty.
+	// +optional
+	Tolerations []corev1.Toleration `json:"tolerations,omitempty"`
+
+	// Resources are applied to the agent container of every component.
+	// +optional
+	Resources corev1.ResourceRequirements `json:"resources,omitempty"`
+
+	// ImagePullSecrets are attached to every pod template.
+	// +optional
+	ImagePullSecrets []string `json:"imagePullSecrets,omitempty"`
+
+	// PriorityClassName overrides the component default.
+	// +optional
+	PriorityClassName string `json:"priorityClassName,omitempty"`
+
+	// HostNetwork runs the agent in the host network namespace. The reference
+	// device plugin sets this; it is harmless for the agent and required by
+	// some CNIs for kubelet socket access.
+	// +optional
+	HostNetwork bool `json:"hostNetwork,omitempty"`
+
+	// Privileged grants the agent privileged access. Required on nodes whose
+	// device cgroup denies /dev/alixpu-caps to unprivileged containers.
+	// +optional
+	Privileged bool `json:"privileged,omitempty"`
+
+	// Labels are merged into every pod template.
+	// +optional
+	Labels map[string]string `json:"labels,omitempty"`
+
+	// Annotations are merged into every pod template.
+	// +optional
+	Annotations map[string]string `json:"annotations,omitempty"`
+}
+
 // PPUClusterPolicySpec is the whole desired state of the PPU stack.
 type PPUClusterPolicySpec struct {
 	// Namespace is where the operator installs its components. Immutable in
@@ -207,12 +312,17 @@ type PPUClusterPolicySpec struct {
 	// +optional
 	Namespace string `json:"namespace,omitempty"`
 
+	// Common is merged into every component.
+	// +optional
+	Common CommonSpec `json:"common,omitempty"`
+
 	NodeFeature  NodeFeatureSpec  `json:"nodeFeature,omitempty"`
 	Driver       DriverSpec       `json:"driver,omitempty"`
 	DevicePlugin DevicePluginSpec `json:"devicePlugin,omitempty"`
 	Labeler      LabelerSpec      `json:"labeler,omitempty"`
 	Topology     TopologySpec     `json:"topology,omitempty"`
 	Metrics      MetricsSpec      `json:"metrics,omitempty"`
+	Exporter     ExporterSpec     `json:"exporter,omitempty"`
 	Validator    ValidatorSpec    `json:"validator,omitempty"`
 }
 

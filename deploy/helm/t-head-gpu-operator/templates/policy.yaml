@@ -1,0 +1,50 @@
+{{- if .Values.policy.enabled }}
+apiVersion: ppu.alibabacloud.com/v1alpha1
+kind: PPUClusterPolicy
+metadata:
+  name: cluster
+spec:
+  namespace: {{ include "tgo.namespace" . }}
+  common:
+    {{- toYaml .Values.policy.common | nindent 4 }}
+  nodeFeature:
+    state: enabled
+    reuseExisting: {{ .Values.policy.reuseExistingNFD }}
+  driver:
+    state: enabled
+    mode: {{ .Values.policy.driver.mode }}
+    minVersion: {{ .Values.policy.driver.minVersion | quote }}
+    managedImage: {{ .Values.policy.driver.managedImage | default .Values.policy.validator.testImage }}
+    image: {{ .Values.agent.repository }}
+    version: {{ .Values.agent.tag }}
+  devicePlugin:
+    state: enabled
+    resourceName: {{ .Values.policy.devicePlugin.resourceName }}
+    sdkPath: {{ .Values.policy.devicePlugin.sdkPath }}
+    sdkLibPath: {{ .Values.policy.devicePlugin.sdkLibPath }}
+    allocateEnv:
+      {{- toYaml .Values.policy.devicePlugin.allocateEnv | nindent 6 }}
+    image: {{ .Values.agent.repository }}
+    version: {{ .Values.agent.tag }}
+  labeler:
+    state: enabled
+    labelPrefix: {{ .Values.policy.labeler.labelPrefix }}
+    factsPath: {{ .Values.policy.labeler.factsPath }}
+    image: {{ .Values.agent.repository }}
+    version: {{ .Values.agent.tag }}
+  topology:
+    state: enabled
+  metrics:
+    state: enabled
+    port: {{ .Values.policy.metrics.port }}
+    config: {{ .Values.policy.metrics.config | quote }}
+  exporter:
+    state: enabled
+    image: {{ .Values.policy.exporter.image | quote }}
+    port: {{ .Values.policy.exporter.port }}
+    podResources: {{ .Values.policy.exporter.podResources }}
+    runtimeSocket: {{ .Values.policy.exporter.runtimeSocket | quote }}
+  validator:
+    state: enabled
+    testImage: {{ .Values.policy.validator.testImage }}
+{{- end }}

@@ -1,0 +1,762 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.5
+  name: ppuclusterpolicies.ppu.alibabacloud.com
+spec:
+  group: ppu.alibabacloud.com
+  names:
+    kind: PPUClusterPolicy
+    listKind: PPUClusterPolicyList
+    plural: ppuclusterpolicies
+    shortNames:
+    - ppucp
+    singular: ppuclusterpolicy
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .status.nodes.installed
+      name: Nodes
+      type: integer
+    - jsonPath: .status.nodes.devices
+      name: Devices
+      type: integer
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          PPUClusterPolicy is the Schema for the ppuclusterpolicies API. It is a
+          cluster-scoped singleton named "cluster"; the controller refuses to
+          reconcile a second object so that two policies cannot fight.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: PPUClusterPolicySpec is the whole desired state of the PPU
+              stack.
+            properties:
+              common:
+                description: Common is merged into every component.
+                properties:
+                  annotations:
+                    additionalProperties:
+                      type: string
+                    description: Annotations are merged into every pod template.
+                    type: object
+                  hostNetwork:
+                    description: |-
+                      HostNetwork runs the agent in the host network namespace. The reference
+                      device plugin sets this; it is harmless for the agent and required by
+                      some CNIs for kubelet socket access.
+                    type: boolean
+                  imagePullSecrets:
+                    description: ImagePullSecrets are attached to every pod template.
+                    items:
+                      type: string
+                    type: array
+                  labels:
+                    additionalProperties:
+                      type: string
+                    description: Labels are merged into every pod template.
+                    type: object
+                  nodeSelector:
+                    additionalProperties:
+                      type: string
+                    description: |-
+                      NodeSelector is merged with each component's own selector. The component
+                      selector wins on key collisions.
+                    type: object
+                  priorityClassName:
+                    description: PriorityClassName overrides the component default.
+                    type: string
+                  privileged:
+                    description: |-
+                      Privileged grants the agent privileged access. Required on nodes whose
+                      device cgroup denies /dev/alixpu-caps to unprivileged containers.
+                    type: boolean
+                  resources:
+                    description: Resources are applied to the agent container of every
+                      component.
+                    properties:
+                      claims:
+                        description: |-
+                          Claims lists the names of resources, defined in spec.resourceClaims,
+                          that are used by this container.
+
+                          This is an alpha field and requires enabling the
+                          DynamicResourceAllocation feature gate.
+
+                          This field is immutable. It can only be set for containers.
+                        items:
+                          description: ResourceClaim references one entry in PodSpec.ResourceClaims.
+                          properties:
+                            name:
+                              description: |-
+                                Name must match the name of one entry in pod.spec.resourceClaims of
+                                the Pod where this field is used. It makes that resource available
+                                inside a container.
+                              type: string
+                            request:
+                              description: |-
+                                Request is the name chosen for a request in the referenced claim.
+                                If empty, everything from the claim is made available, otherwise
+                                only the result of this request.
+                              type: string
+                          required:
+                          - name
+                          type: object
+                        type: array
+                        x-kubernetes-list-map-keys:
+                        - name
+                        x-kubernetes-list-type: map
+                      limits:
+                        additionalProperties:
+                          anyOf:
+                          - type: integer
+                          - type: string
+                          pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                          x-kubernetes-int-or-string: true
+                        description: |-
+                          Limits describes the maximum amount of compute resources allowed.
+                          More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                        type: object
+                      requests:
+                        additionalProperties:
+                          anyOf:
+                          - type: integer
+                          - type: string
+                          pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                          x-kubernetes-int-or-string: true
+                        description: |-
+                          Requests describes the minimum amount of compute resources required.
+                          If Requests is omitted for a container, it defaults to Limits if that is explicitly specified,
+                          otherwise to an implementation-defined value. Requests cannot exceed Limits.
+                          More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
+                        type: object
+                    type: object
+                  tolerations:
+                    description: Tolerations replace the component defaults when non-empty.
+                    items:
+                      description: |-
+                        The pod this Toleration is attached to tolerates any taint that matches
+                        the triple <key,value,effect> using the matching operator <operator>.
+                      properties:
+                        effect:
+                          description: |-
+                            Effect indicates the taint effect to match. Empty means match all taint effects.
+                            When specified, allowed values are NoSchedule, PreferNoSchedule and NoExecute.
+                          type: string
+                        key:
+                          description: |-
+                            Key is the taint key that the toleration applies to. Empty means match all taint keys.
+                            If the key is empty, operator must be Exists; this combination means to match all values and all keys.
+                          type: string
+                        operator:
+                          description: |-
+                            Operator represents a key's relationship to the value.
+                            Valid operators are Exists and Equal. Defaults to Equal.
+                            Exists is equivalent to wildcard for value, so that a pod can
+                            tolerate all taints of a particular category.
+                          type: string
+                        tolerationSeconds:
+                          description: |-
+                            TolerationSeconds represents the period of time the toleration (which must be
+                            of effect NoExecute, otherwise this field is ignored) tolerates the taint. By default,
+                            it is not set, which means tolerate the taint forever (do not evict). Zero and
+                            negative values will be treated as 0 (evict immediately) by the system.
+                          format: int64
+                          type: integer
+                        value:
+                          description: |-
+                            Value is the taint value the toleration matches to.
+                            If the operator is Exists, the value should be empty, otherwise just a regular string.
+                          type: string
+                      type: object
+                    type: array
+                type: object
+              devicePlugin:
+                description: DevicePluginSpec configures the device plugin component.
+                properties:
+                  allocateEnv:
+                    description: |-
+                      AllocateEnv injects environment variables at Allocate time, e.g.
+                      "PPU_VISIBLE_DEVICES={INDICES}". {INDICES} and {UUIDS} are expanded by
+                      the device plugin. Repeatable.
+                    items:
+                      type: string
+                    type: array
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  resourceName:
+                    description: |-
+                      ResourceName is the extended resource reported to kubelet. It defaults
+                      to alibabacloud.com/ppu so existing manifests keep working. Changing it
+                      is discouraged: the whole point is to match the ACK plugin and the
+                      official scheduler action.
+                    type: string
+                  sdkLibPath:
+                    description: |-
+                      SDKLibPath is prepended to LD_LIBRARY_PATH for ppu-smi. Empty
+                      auto-derives from SDKPath (the SDK's ppu-smi/lib and targets/*/lib).
+                    type: string
+                  sdkPath:
+                    description: |-
+                      SDKPath mounts the host PPU SDK into the agent container so that
+                      ppu-smi based health probing works. Empty means no SDK mount, which is
+                      the recommended default: device nodes are the only source of truth.
+                    type: string
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              driver:
+                description: DriverSpec configures the driver component.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  installArgs:
+                    description: |-
+                      InstallArgs are passed to InstallCommand (or used as the script when
+                      InstallCommand is empty).
+                    items:
+                      type: string
+                    type: array
+                  installCommand:
+                    description: |-
+                      InstallCommand overrides the installer entrypoint. Defaults to
+                      ["/bin/sh","-c",<built-in script>].
+                    items:
+                      type: string
+                    type: array
+                  managedImage:
+                    description: |-
+                      ManagedImage is the privileged installer image used only when
+                      Mode=managed or Mode=auto and the host has no driver. It must contain
+                      modprobe/insmod or a vendor installer at /opt/ppu-driver/install.sh.
+                    type: string
+                  minVersion:
+                    description: |-
+                      MinVersion is the minimum acceptable KMD version, taken from
+                      /sys/module/alixpu/version. Empty disables the version check.
+                    type: string
+                  mode:
+                    description: |-
+                      Mode is "host" (default), "managed", or "auto".
+
+                      host    -> validate that the KMD provided by the install image is
+                                 present and healthy; never load, unload or upgrade it.
+                      managed -> install the KMD in a privileged DaemonSet.
+                      auto    -> install only when /sys/module/alixpu is absent; if the host
+                                 already has a driver, reuse it (pre-install path).
+
+                      "auto" is the recommended mode for mixed fleets: it is idempotent and
+                      never replaces a working host driver.
+                    enum:
+                    - host
+                    - managed
+                    - auto
+                    type: string
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              exporter:
+                description: |-
+                  ExporterSpec configures the optional official PPU exporter DaemonSet
+                  (DCGM/AI Stack compatible). It is separate from the lightweight exporter
+                  embedded in the agent: use one or both depending on the metrics you need.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  metricsConfig:
+                    description: |-
+                      MetricsConfig is the DCGM metrics CSV path inside the image. Empty uses
+                      the official image default.
+                    type: string
+                  podResources:
+                    description: |-
+                      PodResources mounts /var/lib/kubelet/pod-resources so the exporter can
+                      add pod/namespace labels where the image supports it.
+                    type: boolean
+                  port:
+                    description: |-
+                      Port is the metrics port exposed by the exporter. Defaults to 9400,
+                      which matches the official ppu-exporter.
+                    format: int32
+                    maximum: 65535
+                    minimum: 1
+                    type: integer
+                  runtimeSocket:
+                    description: |-
+                      RuntimeSocket is the container runtime socket mounted when
+                      PodResources is true. Defaults to /run/containerd/containerd.sock.
+                      Set to "-" to skip the socket mount.
+                    type: string
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              labeler:
+                description: |-
+                  LabelerSpec configures node labelling. The labeler runs on every node,
+                  including nodes without PPU, so that gpu.installed=false is always written.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  factsPath:
+                    description: |-
+                      FactsPath points at an optional JSON file with static node facts
+                      (product, family, memory, driver), generated by the provisioning image.
+                      Missing file is not an error.
+                    type: string
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  labelPrefix:
+                    description: LabelPrefix is prepended to gpu.installed, gpu.count,
+                      ... .
+                    type: string
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              metrics:
+                description: MetricsSpec configures the DCGM-compatible exporter.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  config:
+                    description: |-
+                      Config is an optional host path to a CSV whitelist for the built-in
+                      exporter. The first column is the metric family; '#' starts a comment.
+                      Empty exposes all families.
+                    type: string
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  port:
+                    description: Port is the /metrics port exposed by the agent.
+                    format: int32
+                    maximum: 65535
+                    minimum: 1
+                    type: integer
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              namespace:
+                description: |-
+                  Namespace is where the operator installs its components. Immutable in
+                  practice: moving it is a reinstall, not a patch.
+                type: string
+              nodeFeature:
+                description: NodeFeatureSpec configures NFD and the PPU detection
+                  rule.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  deviceClassWhitelist:
+                    description: |-
+                      DeviceClassWhitelist widens NFD's PCI class filter. The PPU class
+                      (0x0302) is not in NFD's default whitelist, so without this the
+                      pci.device feature never reports PPU devices.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  reuseExisting:
+                    description: |-
+                      ReuseExisting tells the operator to use an already installed NFD
+                      (nfd-worker / nfd-master) instead of installing its own copy. Only the
+                      NodeFeatureRule is applied in that case.
+                    type: boolean
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              topology:
+                description: |-
+                  TopologySpec configures NUMA/PCIe topology annotation. There is no
+                  DaemonSet of its own: topology runs inside the same agent process as the
+                  device plugin, because both need the same discovery snapshot.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+              validator:
+                description: ValidatorSpec configures the post-deploy validation Job.
+                properties:
+                  args:
+                    description: |-
+                      Args are appended to the component's default arguments. Appending (not
+                      replacing) keeps the operator's own flags authoritative.
+                    items:
+                      type: string
+                    type: array
+                  env:
+                    additionalProperties:
+                      type: string
+                    description: Env is injected into the component container.
+                    type: object
+                  image:
+                    description: |-
+                      Image overrides the component image. Empty means "use the operator's
+                      built-in default", which is the same image the operator itself runs.
+                    type: string
+                  state:
+                    description: |-
+                      State toggles the component. Empty defaults to enabled for components
+                      that are enabled in the default policy, so a minimal policy is still
+                      a complete one.
+                    enum:
+                    - enabled
+                    - disabled
+                    - ignored
+                    type: string
+                  testImage:
+                    description: |-
+                      TestImage is the image used by the validation Job to start a Pod that
+                      requests one PPU and asserts it can see /dev/alixpu_ppu*.
+                    type: string
+                  version:
+                    description: |-
+                      Version overrides the image tag. Kept separate from Image so that a
+                      version-only bump does not require repeating the registry path.
+                    type: string
+                type: object
+            type: object
+          status:
+            description: PPUClusterPolicyStatus is the observed state.
+            properties:
+              components:
+                description: |-
+                  Components is ordered by reconciliation order, so reading the list top
+                  to bottom answers "which component broke first".
+                items:
+                  description: ComponentStatus is one component's observed state.
+                  properties:
+                    desired:
+                      format: int32
+                      type: integer
+                    message:
+                      type: string
+                    name:
+                      type: string
+                    ready:
+                      description: |-
+                        Ready and Desired are replica counts for DaemonSet-backed components and
+                        success/failure counts for Job-backed ones. They exist so that operators
+                        can see a partial rollout without running kubectl get ds.
+                      format: int32
+                      type: integer
+                    reason:
+                      type: string
+                    state:
+                      type: string
+                    updatedAt:
+                      format: date-time
+                      type: string
+                    version:
+                      type: string
+                  required:
+                  - name
+                  - state
+                  type: object
+                type: array
+              conditions:
+                items:
+                  description: Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      description: |-
+                        lastTransitionTime is the last time the condition transitioned from one status to another.
+                        This should be when the underlying condition changed.  If that is not known, then using the time when the API field changed is acceptable.
+                      format: date-time
+                      type: string
+                    message:
+                      description: |-
+                        message is a human readable message indicating details about the transition.
+                        This may be an empty string.
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration is 9, the condition is out of date
+                        with respect to the current state of the instance.
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      description: |-
+                        reason contains a programmatic identifier indicating the reason for the condition's last transition.
+                        Producers of specific condition types may define expected values and meanings for this field,
+                        and whether the values are considered a guaranteed API.
+                        The value should be a CamelCase string.
+                        This field may not be empty.
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      description: status of the condition, one of True, False, Unknown.
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      description: type of condition in CamelCase or in foo.example.com/CamelCase.
+                      maxLength: 316
+                      pattern: ^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+              lastReconcileTime:
+                format: date-time
+                type: string
+              nodes:
+                description: |-
+                  NodeSummary aggregates node facts so that a single kubectl get shows whether
+                  the cluster actually has usable cards.
+                properties:
+                  devices:
+                    format: int32
+                    type: integer
+                  installed:
+                    format: int32
+                    type: integer
+                  ready:
+                    format: int32
+                    type: integer
+                  total:
+                    format: int32
+                    type: integer
+                type: object
+              observedGeneration:
+                format: int64
+                type: integer
+              phase:
+                description: Phase is one of Pending, NotReady, Ready, Error.
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

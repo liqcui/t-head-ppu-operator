@@ -2,7 +2,7 @@
 //
 // Boundary: this component owns the *configuration* (the worker config that
 // widens the PCI class whitelist, and the NodeFeatureRule that produces
-// ppu.example.com/device=true). It does not own NFD itself. Installing a second
+// ppu.alibabacloud.com/device=true). It does not own NFD itself. Installing a second
 // NFD next to an existing one is the classic way to get duplicated node labels
 // that flap between two masters, and NFD is a general-purpose cluster service
 // that usually already exists.
@@ -26,8 +26,11 @@ import (
 )
 
 const (
-	configMapName = "ppu-nfd-worker-conf"
-	ruleName      = "ppu-detection"
+	ruleName = "ppu-detection"
+	// reuseRuleName is the rule shipped by the CubeStack installer in
+	// nfd-operator. When reuseExisting is true we consume its
+	// thead.com/ppu.present label instead of creating a second rule.
+	reuseRuleName = "thead-ppu-presence"
 )
 
 // Component is the nodeFeature component.
@@ -48,30 +51,19 @@ func (c *Component) Name() string { return "nodeFeature" }
 // upstream of it exists.
 func (c *Component) DependsOn() []string { return nil }
 
-// Render returns the NFD worker config and the PPU detection rule.
+// Render returns the PPU detection rule.
+//
+// It deliberately does not create a worker ConfigMap. NFD's worker config
+// lives in the NFD namespace (nfd-operator in the reference cluster) and the
+// worker DaemonSet mounts that one by name; a ConfigMap written into the
+// operator namespace cannot be mounted cross-namespace. The real cluster
+// already reports pci-0302_1ded.present with the default config, so the rule
+// alone is sufficient. reuseExisting=true is the escape hatch for clusters
+// that already ship thead-ppu-presence.
 func (c *Component) Render(ctx context.Context, p *v1alpha1.PPUClusterPolicy) ([]client.Object, error) {
-	whitelist := p.Spec.NodeFeature.DeviceClassWhitelist
-	if len(whitelist) == 0 {
-		// 03 covers display/AI accelerators generically. The PPU reports
-		// 0x0302; some SKUs report 0x0300 during early boot, so matching on the
-		// whole class is safer than pinning the subclass.
-		whitelist = []string{"03"}
+	if p.Spec.NodeFeature.ReuseExisting {
+		return nil, nil
 	}
-
-	workerConf := fmt.Sprintf(`core:
-  sleepInterval: 30s
-sources:
-  pci:
-    deviceClassWhitelist:
-%s
-    deviceLabelFields:
-      - vendor
-      - device
-`, yamlList(whitelist, "      "))
-
-	cm := component.BuildConfigMap(configMapName, c.Namespace, "nodeFeature", map[string]string{
-		"nfd-worker.conf": workerConf,
-	})
 
 	rule := &unstructured.Unstructured{Object: map[string]interface{}{
 		"apiVersion": "nfd.k8s-sigs.io/v1alpha1",
@@ -88,14 +80,17 @@ sources:
 			"rules": []interface{}{map[string]interface{}{
 				"name": "t-head-ppu",
 				"labels": map[string]interface{}{
-					"ppu.example.com/device": "true",
-					"ppu.example.com/vendor": "t-head",
+					"ppu.alibabacloud.com/device": "true",
+					"ppu.alibabacloud.com/vendor": "t-head",
 				},
 				"matchFeatures": []interface{}{map[string]interface{}{
 					"feature": "pci.device",
 					"matchExpressions": map[string]interface{}{
 						"vendor": map[string]interface{}{"op": "In", "value": []interface{}{"1ded"}},
-						"class":  map[string]interface{}{"op": "In", "value": []interface{}{"0302", "030000", "030200"}},
+						// ppu-smi/NFD report the 4-digit class (0302) and
+						// sysfs the 6-digit class (030200); accept both.
+						// Excluding the NVMe 0108 class is the point.
+						"class": map[string]interface{}{"op": "In", "value": []interface{}{"0302", "030200"}},
 					},
 				}},
 			}},
@@ -105,56 +100,66 @@ sources:
 		Group: "nfd.k8s-sigs.io", Version: "v1alpha1", Kind: "NodeFeatureRule",
 	})
 
-	return []client.Object{cm, rule}, nil
+	return []client.Object{rule}, nil
 }
 
 // Status reports the component state.
 //
-// Ready means two things at once: the objects were rendered, and an NFD worker
-// exists somewhere in the cluster to consume them. Checking the worker is what
-// turns "we wrote a ConfigMap nobody reads" into a visible failure.
+// Ready means two things at once: the rule was rendered (or an existing rule
+// is being reused), and an NFD worker exists somewhere in the cluster to
+// consume it. Checking the worker is what turns "we wrote a rule nobody
+// reads" into a visible failure.
 func (c *Component) Status(ctx context.Context, p *v1alpha1.PPUClusterPolicy) (v1alpha1.ComponentStatus, error) {
-	// 1. Is NFD present?
-	workers := &appsv1.DaemonSetList{}
-	if err := c.Client.List(ctx, workers, client.MatchingLabels{"app": "nfd-worker"}); err != nil {
-		return v1alpha1.ComponentStatus{}, err
-	}
-	if len(workers.Items) == 0 {
-		// Fall back to a name-based lookup in the usual namespaces; NFD's chart
-		// does not always set app=nfd-worker.
-		for _, ns := range []string{"node-feature-discovery", "kube-system", "gpu-operator"} {
-			ds := &appsv1.DaemonSet{}
-			if err := c.Client.Get(ctx, client.ObjectKey{Name: "nfd-worker", Namespace: ns}, ds); err == nil {
-				workers.Items = append(workers.Items, *ds)
-				break
-			}
-		}
-	}
-	if len(workers.Items) == 0 {
+	ns, workers := c.findWorker(ctx)
+	if workers == "" {
 		return component.ComponentStatusOf(c.Name(), v1alpha1.StateNotReady, "NFDNotInstalled",
-			"no nfd-worker DaemonSet found; install NFD from deploy/nfd/ or set spec.nodeFeature.state=ignored"), nil
+			"no NFD worker DaemonSet found; install NFD or set spec.nodeFeature.state=ignored"), nil
 	}
 
-	// 2. Are our objects there?
+	name := ruleName
+	if p.Spec.NodeFeature.ReuseExisting {
+		name = reuseRuleName
+	}
 	rule := &unstructured.Unstructured{}
 	rule.SetGroupVersionKind(schema.GroupVersionKind{Group: "nfd.k8s-sigs.io", Version: "v1alpha1", Kind: "NodeFeatureRule"})
-	if err := c.Client.Get(ctx, client.ObjectKey{Name: ruleName}, rule); err != nil {
+	if err := c.Client.Get(ctx, client.ObjectKey{Name: name}, rule); err != nil {
 		return component.ComponentStatusOf(c.Name(), v1alpha1.StateNotReady, "NotFound",
-			"NodeFeatureRule ppu-detection is missing"), nil
+			"NodeFeatureRule "+name+" is missing"), nil
 	}
 
 	st := component.ComponentStatusOf(c.Name(), v1alpha1.StateReady, v1alpha1.ReasonNone, "")
-	st.Message = fmt.Sprintf("nfd-worker running in %s", workers.Items[0].Namespace)
+	st.Message = fmt.Sprintf("nfd-worker %s running in %s", workers, ns)
 	return st, nil
 }
 
-// yamlList renders a string slice as YAML sequence entries at the given indent.
-// Hand-rolled because the only YAML we emit is this three-line config block and
-// a YAML library dependency for it would be silly.
-func yamlList(items []string, indent string) string {
-	out := ""
-	for _, it := range items {
-		out += indent + "- \"" + it + "\"\n"
+// findWorker returns the NFD worker namespace and name. The reference cluster
+// runs the NFD operator, which names the DaemonSet
+// node-feature-discovery-worker in nfd-operator; the standalone chart uses
+// nfd-worker. Check labels first, then the known names.
+func (c *Component) findWorker(ctx context.Context) (namespace, name string) {
+	list := &appsv1.DaemonSetList{}
+	for _, selector := range []client.ListOption{
+		client.MatchingLabels{"app.kubernetes.io/name": "node-feature-discovery", "app.kubernetes.io/component": "worker"},
+		client.MatchingLabels{"app": "nfd-worker"},
+	} {
+		if err := c.Client.List(ctx, list, selector); err != nil {
+			continue
+		}
+		for _, ds := range list.Items {
+			if ds.Name == "node-feature-discovery-worker" || ds.Name == "nfd-worker" {
+				return ds.Namespace, ds.Name
+			}
+		}
+		list.Items = nil
 	}
-	return out
+
+	for _, ns := range []string{"nfd-operator", "node-feature-discovery", "kube-system", "gpu-operator"} {
+		for _, n := range []string{"node-feature-discovery-worker", "nfd-worker"} {
+			ds := &appsv1.DaemonSet{}
+			if err := c.Client.Get(ctx, client.ObjectKey{Name: n, Namespace: ns}, ds); err == nil {
+				return ns, n
+			}
+		}
+	}
+	return "", ""
 }

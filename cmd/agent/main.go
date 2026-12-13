@@ -35,16 +35,18 @@ func main() {
 	mode := flag.String("mode", string(agent.ModeAll),
 		"subsystem set: all|device-plugin|labeler|driver|exporter|topology|validator")
 	flag.StringVar(&cfg.NodeName, "node-name", "", "node name; defaults to $NODE_NAME then hostname")
-	flag.StringVar(&cfg.LabelPrefix, "label-prefix", cfg.LabelPrefix, "prefix for the ppu.example.com/gpu.* label family")
+	flag.StringVar(&cfg.LabelPrefix, "label-prefix", cfg.LabelPrefix, "prefix for the ppu.alibabacloud.com/gpu.* label family")
 	flag.StringVar(&cfg.ResourceName, "resource-name", cfg.ResourceName, "extended resource name reported to kubelet")
 	flag.StringVar(&cfg.DevicePluginDir, "kubelet-device-plugin-path", cfg.DevicePluginDir, "kubelet --device-plugin-dir")
 	flag.StringVar(&cfg.DevRoot, "dev-root", cfg.DevRoot, "host /dev as seen in this container")
 	flag.StringVar(&cfg.SysRoot, "sys-root", cfg.SysRoot, "host /sys as seen in this container")
 	flag.StringVar(&cfg.ProcRoot, "proc-root", cfg.ProcRoot, "host /proc as seen in this container")
-	flag.StringVar(&cfg.SMIPath, "sdk-path", "", "absolute path to ppu-smi inside the container; empty disables SDK-based enrichment")
+	flag.StringVar(&cfg.SMIPath, "sdk-path", "", "PPU SDK root (e.g. /opt/PPU_SDK) or the ppu-smi binary; empty disables SDK-based enrichment")
+	flag.StringVar(&cfg.SDKLibPath, "sdk-lib-path", "", "colon-separated directories prepended to LD_LIBRARY_PATH for ppu-smi; empty auto-derives from --sdk-path")
 	flag.StringVar(&cfg.FactsPath, "facts-path", cfg.FactsPath, "optional JSON file with static node facts")
 	flag.StringVar(&cfg.MinDriverVersion, "min-driver-version", "", "reject nodes whose KMD version is older than this")
 	flag.StringVar(&cfg.MetricsAddr, "metrics-addr", cfg.MetricsAddr, "listen address for /metrics; empty disables the server")
+	flag.StringVar(&cfg.MetricsConfig, "metrics-config", "", "optional CSV whitelist for the built-in exporter (first column = metric family)")
 	flag.DurationVar(&cfg.ScanPeriod, "scan-period", cfg.ScanPeriod, "device rescan interval")
 
 	var allocateEnv stringSliceFlag

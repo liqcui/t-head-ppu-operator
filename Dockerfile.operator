@@ -1,17 +1,44 @@
-# Control plane image. Distroless-ish scratch: the manager needs a CA bundle
-# only if it talks TLS to the API server with a custom CA, which in-cluster it
-# does not (the token/CA are mounted by the pod).
-FROM golang:1.22 AS build
+# Control-plane image.
+#
+# Build args:
+#   VERSION / GIT_COMMIT / BUILD_DATE  injected with -ldflags
+#   GOPROXY                            module proxy (offline builds: goproxy.cn)
+#   BASE_IMAGE                         override for an air-gapped mirror
+#   TARGETOS / TARGETARCH              set by buildx for multi-arch builds
+ARG GO_VERSION=1.24
+ARG GO_IMAGE=golang:${GO_VERSION}
+FROM ${GO_IMAGE} AS build
+
+ARG GOPROXY=https://proxy.golang.org,direct
+ARG VERSION=v0.1.9
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+
+ENV GOPROXY=${GOPROXY} GOFLAGS=-mod=mod
 WORKDIR /src
-COPY go.mod go.sum* ./
-RUN go mod download || true
+
+# Dependencies first: the layer is cached until go.mod/go.sum change.
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY . .
-ARG VERSION=v0.1.0
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
-    -ldflags "-s -w -X github.com/liqcui/t-head-gpu-operator/internal/version.Version=${VERSION}" \
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
+    -ldflags "-s -w \
+      -X github.com/liqcui/t-head-gpu-operator/internal/version.Version=${VERSION} \
+      -X github.com/liqcui/t-head-gpu-operator/internal/version.Commit=${GIT_COMMIT} \
+      -X github.com/liqcui/t-head-gpu-operator/internal/version.BuildDate=${BUILD_DATE}" \
     -o /out/t-head-gpu-operator ./cmd/manager
 
-FROM gcr.io/distroless/static:nonroot
+ARG BASE_IMAGE=gcr.io/distroless/static:nonroot
+FROM ${BASE_IMAGE}
+
+LABEL org.opencontainers.image.title="t-head-gpu-operator" \
+      org.opencontainers.image.description="Control plane for T-Head Zhenwu PPU on Kubernetes" \
+      org.opencontainers.image.source="https://github.com/liqcui/t-head-ppu-operator" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
 COPY --from=build /out/t-head-gpu-operator /t-head-gpu-operator
 USER 65532:65532
 ENTRYPOINT ["/t-head-gpu-operator"]

@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: true
+      - name: Download modules
+        run: go mod download
+      - name: Format
+        run: |
+          test -z "$(gofmt -l $(find . -name '*.go' -not -path './vendor/*'))"
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./... -race -count=1
+      - name: Build
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o /tmp/t-head-gpu-operator ./cmd/manager
+          CGO_ENABLED=0 go build -trimpath -o /tmp/ppu-agent ./cmd/agent
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: true
+      - name: Regenerate CRD/deepcopy and fail on drift
+        run: |
+          go install sigs.k8s.io/controller-tools/cmd/controller-gen@v0.16.5
+          controller-gen object paths=./api/...
+          controller-gen crd paths=./api/... output:crd:dir=deploy/crd
+          git diff --exit-code
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint
+        run: helm lint deploy/helm/t-head-gpu-operator
+      - name: Template
+        run: helm template t-head-gpu-operator deploy/helm/t-head-gpu-operator --namespace thead-operator >/dev/null

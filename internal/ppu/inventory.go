@@ -5,18 +5,22 @@ import (
 	"fmt"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 )
 
 // Options controls one discovery pass. All roots are injectable so the whole
 // pipeline can be tested against captured fixtures instead of real hardware.
 type Options struct {
-	ProcRoot   string
-	SysRoot    string
-	DevRoot    string
-	SMIPath    string // empty disables ppu-smi enrichment
-	FactsPath  string
-	SMITimeout time.Duration
+	ProcRoot string
+	SysRoot  string
+	DevRoot  string
+	SMIPath  string // empty disables ppu-smi enrichment
+	// LDLibraryPath is prepended to LD_LIBRARY_PATH for ppu-smi. Empty
+	// auto-derives from SMIPath (the SDK's ppu-smi/lib and targets/*/lib).
+	LDLibraryPath string
+	FactsPath     string
+	SMITimeout    time.Duration
 }
 
 // DefaultOptions returns the production paths.
@@ -41,8 +45,9 @@ func Discover(ctx context.Context, opts Options) (*Inventory, error) {
 	}
 
 	inv := &Inventory{
-		ScannedAt: time.Now(),
-		Modules:   ReadModuleVersions(opts.SysRoot),
+		ScannedAt:      time.Now(),
+		Modules:        ReadModuleVersions(opts.SysRoot),
+		ModulesPresent: ModulePresence(opts.SysRoot),
 	}
 	inv.DriverVersion = inv.Modules[ModuleXPU]
 
@@ -123,7 +128,7 @@ func Discover(ctx context.Context, opts Options) (*Inventory, error) {
 
 	// 6. Optional enrichment. Absent SDK must not change the device count.
 	if opts.SMIPath != "" {
-		smi, err := QuerySMI(ctx, opts.SMIPath, opts.SMITimeout)
+		smi, err := QuerySMI(ctx, opts.SMIPath, opts.SMITimeout, opts.LDLibraryPath)
 		if err != nil {
 			inv.Warnings = append(inv.Warnings, fmt.Sprintf("ppu-smi unavailable: %v", err))
 		} else {
@@ -179,32 +184,44 @@ func resolveDevNode(pe ProcEntry, byMinor map[uint32]DevNode) (*DevNode, string)
 		return nil, fmt.Sprintf("no /dev node has dev_t %d:%d (possible vfio renumbering)", pe.Major, pe.Minor)
 	}
 
-	for _, suffix := range []int{pe.Minor, pe.Minor - 1} {
-		if suffix < 0 {
-			continue
-		}
-		if dn, ok := byMinor[uint32(suffix)]; ok {
+	// The driver does not always expose "Device Major" (the real M890P procfs
+	// does not). The character-device minor is still authoritative: the
+	// /dev/alixpu_ppu<N> node's rdev minor equals the driver's Device Minor,
+	// while the suffix N is frequently minor-1. Match on the rdev minor first.
+	if dn, ok := byMinor[uint32(pe.Minor)]; ok {
+		return &dn, "minor-verified"
+	}
+	if pe.Minor > 0 {
+		if dn, ok := byMinor[uint32(pe.Minor-1)]; ok {
 			d := dn
-			return &d, "suffix-matched-unverified"
+			return &d, "suffix-matched"
 		}
 	}
-	return nil, "driver did not report device major and no suffix matches"
+	return nil, "driver did not report device major and no minor/suffix matches"
 }
 
-// enrichFromSMI merges health, model and memory into the device list. Matching
-// prefers UUID; the minor is a fallback because some SDK builds omit UUIDs.
+// enrichFromSMI merges identity, health and metrics into the device list.
+// Matching prefers UUID, then BDF, then the minor because some SDK builds
+// omit UUIDs.
 func enrichFromSMI(devices []Device, smi []SMIEntry) {
 	byUUID := make(map[string]SMIEntry, len(smi))
+	byBDF := make(map[string]SMIEntry, len(smi))
 	byMinor := make(map[int]SMIEntry, len(smi))
 	for _, e := range smi {
 		if e.UUID != "" {
-			byUUID[e.UUID] = e
+			byUUID[strings.ToLower(e.UUID)] = e
+		}
+		if e.BDF != "" {
+			byBDF[e.BDF] = e
 		}
 		byMinor[e.Minor] = e
 	}
 
 	for i := range devices {
-		e, ok := byUUID[devices[i].UUID]
+		e, ok := byUUID[strings.ToLower(devices[i].UUID)]
+		if !ok && devices[i].BDF != "" {
+			e, ok = byBDF[devices[i].BDF]
+		}
 		if !ok {
 			e, ok = byMinor[devices[i].Minor]
 		}
@@ -219,21 +236,51 @@ func enrichFromSMI(devices []Device, smi []SMIEntry) {
 		if e.Name != "" {
 			devices[i].Model = e.Name
 		}
+		if e.Architecture != "" {
+			devices[i].Architecture = e.Architecture
+		}
+		if e.Serial != "" {
+			devices[i].Serial = e.Serial
+		}
+		if e.Firmware != "" {
+			devices[i].Firmware = e.Firmware
+		}
 		if e.MemoryTotalMiB > 0 {
 			devices[i].MemoryMiB = e.MemoryTotalMiB
 		}
 		devices[i].MemoryUsedMiB = e.MemoryUsedMiB
+		devices[i].MemoryFreeMiB = e.MemoryFreeMiB
 		devices[i].UtilizationPct = e.UtilizationPct
+		devices[i].UtilizationMemoryPct = e.UtilizationMemoryPct
 		devices[i].TemperatureC = e.TemperatureC
+		devices[i].MemoryTemperatureC = e.MemoryTemperatureC
+		devices[i].PowerW = e.PowerW
+		devices[i].SMClockMHz = e.SMClockMHz
+		devices[i].MemClockMHz = e.MemClockMHz
+		devices[i].AppSMClockMHz = e.AppSMClockMHz
+		devices[i].AppMemClockMHz = e.AppMemClockMHz
+		devices[i].VideoClockMHz = e.VideoClockMHz
+		devices[i].PCIeLinkWidth = e.PCIeLinkWidth
+		devices[i].PCIeLinkGen = e.PCIeLinkGen
+		devices[i].PCIeTxKBps = e.PCIeTxKBps
+		devices[i].PCIeRxKBps = e.PCIeRxKBps
+		devices[i].ClockThrottleReasons = e.ClockThrottleReasons
+		devices[i].RetiredSBE = e.RetiredSBE
+		devices[i].RetiredDBE = e.RetiredDBE
 		devices[i].ECCUncorrected = e.ECCUncorrected
+		devices[i].RetiredPagesPending = e.RetiredPagesPending
+		devices[i].RemappedRowsFailure = e.RemappedRowsFailure
+		devices[i].XIDReset = e.XIDReset
+		devices[i].XIDReboot = e.XIDReboot
+		devices[i].XIDPowerCycle = e.XIDPowerCycle
 
 		switch {
 		case e.ECCUncorrected > 0:
 			devices[i].Health = HealthUnhealthy
 			devices[i].HealthDetail = fmt.Sprintf("uncorrected ECC %d", e.ECCUncorrected)
-		case e.RemappedRows > 0:
+		case e.RemappedRowsFailure:
 			devices[i].Health = HealthUnhealthy
-			devices[i].HealthDetail = fmt.Sprintf("pending remapped rows %d", e.RemappedRows)
+			devices[i].HealthDetail = "remapped row failure"
 		case e.XIDReset > 0 || e.XIDReboot > 0 || e.XIDPowerCycle > 0:
 			devices[i].Health = HealthUnhealthy
 			devices[i].HealthDetail = fmt.Sprintf("xid reset/reboot/powercycle %d/%d/%d",
@@ -243,6 +290,11 @@ func enrichFromSMI(devices []Device, smi []SMIEntry) {
 				devices[i].Health = HealthDegraded
 			}
 			devices[i].HealthDetail = fmt.Sprintf("temperature %dC", e.TemperatureC)
+		case e.RetiredPagesPending:
+			if devices[i].Health == HealthHealthy {
+				devices[i].Health = HealthDegraded
+			}
+			devices[i].HealthDetail = "retired pages pending"
 		default:
 			if devices[i].Health == HealthHealthy {
 				devices[i].HealthDetail = "smi-healthy"

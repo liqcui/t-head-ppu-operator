@@ -1,0 +1,92 @@
+# Default values for t-head-gpu-operator.
+#
+# The image registry defaults to the t-head Harbor project. Override
+# image.repository/agent.repository for other registries.
+
+image:
+  repository: harbor.isuanova.com/t-head/ppu/t-head-gpu-operator
+  tag: v0.1.9
+  pullPolicy: IfNotPresent
+
+agent:
+  repository: harbor.isuanova.com/t-head/ppu/t-head-gpu-agent
+  tag: v0.1.9
+
+# Namespace for the operator and the components it creates.
+namespace: thead-operator
+createNamespace: true
+
+replicaCount: 2
+leaderElect: true
+
+imagePullSecrets: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+
+metrics:
+  port: 8080
+  probePort: 8081
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+serviceMonitor:
+  enabled: false
+  interval: 30s
+
+# The PPUClusterPolicy the chart installs. Set enabled=false to manage it
+# out of band.
+policy:
+  enabled: true
+  # Reuse an existing thead-ppu-presence NodeFeatureRule instead of creating
+  # ppu-detection.
+  reuseExistingNFD: false
+  driver:
+    # auto = validate host KMD; install from a privileged container only when
+    # /sys/module/alixpu is absent. host = validate only. managed = always
+    # render the installer (it still skips when loaded).
+    mode: auto
+    minVersion: "2.3.1"
+    managedImage: harbor.isuanova.com/t-head/ppu/busybox:1.36
+  devicePlugin:
+    resourceName: alibabacloud.com/ppu
+    sdkPath: /opt/PPU_SDK
+    sdkLibPath: /opt/PPU_SDK/ppu-smi/lib:/opt/PPU_SDK/targets/x86_64-linux/lib
+    allocateEnv:
+      - PPU_VISIBLE_DEVICES={INDICES}
+      - PPU_DEVICE_UUIDS={UUIDS}
+  labeler:
+    labelPrefix: ppu.alibabacloud.com/
+    factsPath: /etc/ppu/node-facts.json
+  metrics:
+    port: 9402
+    # Optional host CSV whitelist path for the built-in exporter.
+    config: ""
+  exporter:
+    # Official AI Stack/DCGM exporter (optional but enabled in this sample).
+    image: "harbor.isuanova.com/t-head/acs/gpu-prometheus-exporter-ppu:ppu-v4.5.3-1.12.16-4.8.2.1-2-0a7d2d1c-aliyun"
+    port: 9400
+    podResources: false
+    runtimeSocket: /run/containerd/containerd.sock
+  validator:
+    testImage: harbor.isuanova.com/t-head/ppu/busybox:1.36
+  common:
+    hostNetwork: true
+    privileged: true
+    tolerations:
+      - operator: Exists
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        memory: 512Mi

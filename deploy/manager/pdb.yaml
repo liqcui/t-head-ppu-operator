@@ -1,0 +1,13 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: t-head-gpu-operator
+  namespace: thead-operator
+  labels:
+    app.kubernetes.io/name: t-head-gpu-operator
+    app.kubernetes.io/part-of: t-head-gpu-operator
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: t-head-gpu-operator

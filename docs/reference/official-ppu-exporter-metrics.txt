@@ -1,0 +1,489 @@
+# HELP DCGM_CUSTOM_ALLOCATE_MODE GPU allocate mode of node,value in [None:0,Exclusive:1,Share:2]
+# TYPE DCGM_CUSTOM_ALLOCATE_MODE gauge
+DCGM_CUSTOM_ALLOCATE_MODE{gpu="",UUID="",pci_bus_id="",device="",modelName="",hostname="worker-node",PodSource="ecs",__scope__="node",pod_source="ecs"} 0
+# HELP DCGM_CUSTOM_DEV_FB_ALLOCATED Allocated framebuffer memory ratio(0~1) of device,it is a custom metric created by ack
+# TYPE DCGM_CUSTOM_DEV_FB_ALLOCATED gauge
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="0",UUID="GPU-REF-0",pci_bus_id="",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="0",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="1",UUID="GPU-REF-1",pci_bus_id="",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="1",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="2",UUID="GPU-REF-2",pci_bus_id="",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="2",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="3",UUID="GPU-REF-3",pci_bus_id="",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="3",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="4",UUID="GPU-REF-4",pci_bus_id="",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="4",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="5",UUID="GPU-REF-5",pci_bus_id="",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="5",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="6",UUID="GPU-REF-6",pci_bus_id="",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="6",pod_source="ecs"} 0
+DCGM_CUSTOM_DEV_FB_ALLOCATED{gpu="7",UUID="GPU-REF-7",pci_bus_id="",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="7",pod_source="ecs"} 0
+# HELP DCGM_CUSTOM_DEV_FB_TOTAL Total framebuffer memory of device(in MiB),it is a custom metric created by ack
+# TYPE DCGM_CUSTOM_DEV_FB_TOTAL gauge
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="0",UUID="GPU-REF-0",pci_bus_id="",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="0",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="1",UUID="GPU-REF-1",pci_bus_id="",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="1",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="2",UUID="GPU-REF-2",pci_bus_id="",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="2",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="3",UUID="GPU-REF-3",pci_bus_id="",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="3",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="4",UUID="GPU-REF-4",pci_bus_id="",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="4",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="5",UUID="GPU-REF-5",pci_bus_id="",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="5",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="6",UUID="GPU-REF-6",pci_bus_id="",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="6",pod_source="ecs"} 147456
+DCGM_CUSTOM_DEV_FB_TOTAL{gpu="7",UUID="GPU-REF-7",pci_bus_id="",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",DriverVersion="2.3.1-r684ce111119",PodSource="ecs",SupportDCGM="Yes",__scope__="device",gpu_index="7",pod_source="ecs"} 147456
+# HELP allocated_num_devices Number of allocated GPU devices, Warining: it will be DEPRECATED in future
+# TYPE allocated_num_devices gauge
+allocated_num_devices{gpu="",UUID="",pci_bus_id="",device="",modelName="",hostname="worker-node",PodSource="ecs",__scope__="node",pod_source="ecs"} 0
+# HELP num_devices Number of GPU devices, Warining: it will be DEPRECATED in future,replace it by DCGM_FI_DEV_COUNT
+# TYPE num_devices gauge
+num_devices{gpu="",UUID="",pci_bus_id="",device="",modelName="",hostname="worker-node",PodSource="ecs",__scope__="node",pod_source="ecs"} 8
+# HELP DCGM_FI_DEV_COUNT total devices on the node.
+# TYPE DCGM_FI_DEV_COUNT gauge
+DCGM_FI_DEV_COUNT{gpu="",UUID="",pci_bus_id="00000000:ED:00.0",device="",modelName="",hostname="worker-node",PodSource="ecs",__scope__="node",pod_source="ecs"} 8
+# HELP DCGM_FI_DEV_BAR1_TOTAL Total BAR1 of the GPU in MB
+# TYPE DCGM_FI_DEV_BAR1_TOTAL gauge
+DCGM_FI_DEV_BAR1_TOTAL{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+DCGM_FI_DEV_BAR1_TOTAL{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 147456
+# HELP DCGM_FI_DEV_BAR1_USED Used BAR1 of the GPU in MB
+# TYPE DCGM_FI_DEV_BAR1_USED gauge
+DCGM_FI_DEV_BAR1_USED{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111684
+DCGM_FI_DEV_BAR1_USED{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111952
+DCGM_FI_DEV_BAR1_USED{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111948
+DCGM_FI_DEV_BAR1_USED{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111952
+DCGM_FI_DEV_BAR1_USED{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125587
+DCGM_FI_DEV_BAR1_USED{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125590
+DCGM_FI_DEV_BAR1_USED{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125590
+DCGM_FI_DEV_BAR1_USED{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125590
+# HELP DCGM_FI_DEV_SM_CLOCK SM clock frequency (in MHz).
+# TYPE DCGM_FI_DEV_SM_CLOCK gauge
+DCGM_FI_DEV_SM_CLOCK{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_SM_CLOCK{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+# HELP DCGM_FI_DEV_MEM_CLOCK Memory clock frequency (in MHz).
+# TYPE DCGM_FI_DEV_MEM_CLOCK gauge
+DCGM_FI_DEV_MEM_CLOCK{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_MEM_CLOCK{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+# HELP DCGM_FI_DEV_VIDEO_CLOCK Video encoder/decoder clock for the device.
+# TYPE DCGM_FI_DEV_VIDEO_CLOCK gauge
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+DCGM_FI_DEV_VIDEO_CLOCK{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 925
+# HELP DCGM_FI_DEV_APP_SM_CLOCK SM Application clocks (in MHz).
+# TYPE DCGM_FI_DEV_APP_SM_CLOCK gauge
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+DCGM_FI_DEV_APP_SM_CLOCK{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1300
+# HELP DCGM_FI_DEV_APP_MEM_CLOCK Memory Application clocks(in MHz).
+# TYPE DCGM_FI_DEV_APP_MEM_CLOCK gauge
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+DCGM_FI_DEV_APP_MEM_CLOCK{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1600
+# HELP DCGM_FI_DEV_CLOCK_THROTTLE_REASONS A bitmap of why the clock is throttled.
+# TYPE DCGM_FI_DEV_CLOCK_THROTTLE_REASONS gauge
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 1
+# HELP DCGM_FI_DEV_MEMORY_TEMP Memory temperature (in C).
+# TYPE DCGM_FI_DEV_MEMORY_TEMP gauge
+DCGM_FI_DEV_MEMORY_TEMP{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 40
+DCGM_FI_DEV_MEMORY_TEMP{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 44
+DCGM_FI_DEV_MEMORY_TEMP{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 43
+DCGM_FI_DEV_MEMORY_TEMP{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 36
+DCGM_FI_DEV_MEMORY_TEMP{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 37
+DCGM_FI_DEV_MEMORY_TEMP{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 41
+DCGM_FI_DEV_MEMORY_TEMP{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 43
+DCGM_FI_DEV_MEMORY_TEMP{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 38
+# HELP DCGM_FI_DEV_GPU_TEMP GPU temperature (in C).
+# TYPE DCGM_FI_DEV_GPU_TEMP gauge
+DCGM_FI_DEV_GPU_TEMP{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 38
+DCGM_FI_DEV_GPU_TEMP{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 41
+DCGM_FI_DEV_GPU_TEMP{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 40
+DCGM_FI_DEV_GPU_TEMP{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 34
+DCGM_FI_DEV_GPU_TEMP{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 34
+DCGM_FI_DEV_GPU_TEMP{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 38
+DCGM_FI_DEV_GPU_TEMP{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 39
+DCGM_FI_DEV_GPU_TEMP{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 35
+# HELP DCGM_FI_DEV_POWER_USAGE Power draw (in W).
+# TYPE DCGM_FI_DEV_POWER_USAGE gauge
+DCGM_FI_DEV_POWER_USAGE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 219.620000
+DCGM_FI_DEV_POWER_USAGE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 215.000000
+DCGM_FI_DEV_POWER_USAGE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 220.020000
+DCGM_FI_DEV_POWER_USAGE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 217.500000
+DCGM_FI_DEV_POWER_USAGE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 212.820000
+DCGM_FI_DEV_POWER_USAGE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 216.400000
+DCGM_FI_DEV_POWER_USAGE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 222.520000
+DCGM_FI_DEV_POWER_USAGE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 219.470000
+# HELP DCGM_FI_DEV_GPU_UTIL GPU utilization (in %).
+# TYPE DCGM_FI_DEV_GPU_UTIL gauge
+DCGM_FI_DEV_GPU_UTIL{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_UTIL{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_MEM_COPY_UTIL Memory utilization (in %).
+# TYPE DCGM_FI_DEV_MEM_COPY_UTIL gauge
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 75
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 75
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 75
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 75
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 85
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 85
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 85
+DCGM_FI_DEV_MEM_COPY_UTIL{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 85
+# HELP DCGM_FI_DEV_ENC_UTIL Encoder utilization (in %).
+# TYPE DCGM_FI_DEV_ENC_UTIL gauge
+DCGM_FI_DEV_ENC_UTIL{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_ENC_UTIL{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_DEC_UTIL Decoder utilization (in %).
+# TYPE DCGM_FI_DEV_DEC_UTIL gauge
+DCGM_FI_DEV_DEC_UTIL{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_DEC_UTIL{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_XID_ERRORS Value of the last XID error encountered.
+# TYPE DCGM_FI_DEV_XID_ERRORS gauge
+DCGM_FI_DEV_XID_ERRORS{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+DCGM_FI_DEV_XID_ERRORS{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",err_code="0",err_msg="No Error",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_PCIE_LINK_WIDTH PCIe current link width.
+# TYPE DCGM_FI_DEV_PCIE_LINK_WIDTH gauge
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+DCGM_FI_DEV_PCIE_LINK_WIDTH{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 16
+# HELP DCGM_FI_DEV_FB_FREE Framebuffer memory free (in MiB).
+# TYPE DCGM_FI_DEV_FB_FREE gauge
+DCGM_FI_DEV_FB_FREE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 35771
+DCGM_FI_DEV_FB_FREE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 35503
+DCGM_FI_DEV_FB_FREE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 35507
+DCGM_FI_DEV_FB_FREE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 35503
+DCGM_FI_DEV_FB_FREE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 21868
+DCGM_FI_DEV_FB_FREE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 21865
+DCGM_FI_DEV_FB_FREE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 21865
+DCGM_FI_DEV_FB_FREE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 21865
+# HELP DCGM_FI_DEV_FB_USED Framebuffer memory used (in MiB).
+# TYPE DCGM_FI_DEV_FB_USED gauge
+DCGM_FI_DEV_FB_USED{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111684
+DCGM_FI_DEV_FB_USED{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111952
+DCGM_FI_DEV_FB_USED{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111948
+DCGM_FI_DEV_FB_USED{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 111952
+DCGM_FI_DEV_FB_USED{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125587
+DCGM_FI_DEV_FB_USED{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125590
+DCGM_FI_DEV_FB_USED{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125590
+DCGM_FI_DEV_FB_USED{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 125590
+# HELP DCGM_FI_DEV_RETIRED_SBE Total number of retired pages due to single-bit errors.
+# TYPE DCGM_FI_DEV_RETIRED_SBE counter
+DCGM_FI_DEV_RETIRED_SBE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_SBE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_RETIRED_DBE Total number of retired pages due to double-bit errors.
+# TYPE DCGM_FI_DEV_RETIRED_DBE counter
+DCGM_FI_DEV_RETIRED_DBE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_DBE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_RETIRED_PENDING Total number of pages pending retirement.
+# TYPE DCGM_FI_DEV_RETIRED_PENDING counter
+DCGM_FI_DEV_RETIRED_PENDING{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_RETIRED_PENDING{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL Total number of NVLink bandwidth counters for all lanes.
+# TYPE DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL counter
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_BANDWIDTH_TOTAL{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_GPU_NVLINK_ERRORS Type of NVLink error.
+# TYPE DCGM_FI_DEV_GPU_NVLINK_ERRORS counter
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_GPU_NVLINK_ERRORS{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_PROF_SM_ACTIVE The ratio of cycles an SM has at least 1 warp assigned (in %).
+# TYPE DCGM_FI_PROF_SM_ACTIVE gauge
+DCGM_FI_PROF_SM_ACTIVE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_ACTIVE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+# HELP DCGM_FI_PROF_SM_OCCUPANCY The ratio of number of warps resident on an SM (in %).
+# TYPE DCGM_FI_PROF_SM_OCCUPANCY gauge
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_SM_OCCUPANCY{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+# HELP DCGM_FI_PROF_PIPE_TENSOR_ACTIVE Ratio of cycles the tensor (HMMA) pipe is active (in %).
+# TYPE DCGM_FI_PROF_PIPE_TENSOR_ACTIVE gauge
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_PIPE_TENSOR_ACTIVE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+# HELP DCGM_FI_PROF_DRAM_ACTIVE Ratio of cycles the device memory interface is active sending or receiving data (in %).
+# TYPE DCGM_FI_PROF_DRAM_ACTIVE gauge
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_PROF_DRAM_ACTIVE{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+# HELP DCGM_FI_PROF_PCIE_TX_BYTES The rate of data transmitted over the PCIe bus - including both protocol headers and data payloads - in bytes per second.
+# TYPE DCGM_FI_PROF_PCIE_TX_BYTES gauge
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 29696000
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 29696000
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 29696000
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 29696000
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 29696000
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_TX_BYTES{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_PROF_PCIE_RX_BYTES The rate of data received over the PCIe bus - including both protocol headers and data payloads - in bytes per second.
+# TYPE DCGM_FI_PROF_PCIE_RX_BYTES gauge
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_PCIE_RX_BYTES{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_PROF_NVLINK_TX_BYTES The number of bytes of active NvLink tx (transmit) data including both header and payload.
+# TYPE DCGM_FI_PROF_NVLINK_TX_BYTES counter
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_TX_BYTES{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_PROF_NVLINK_RX_BYTES The number of bytes of active NvLink rx (receive) data including both header and payload.
+# TYPE DCGM_FI_PROF_NVLINK_RX_BYTES counter
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_PROF_NVLINK_RX_BYTES{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS Total transmitted packets on the link in NVLink5.
+# TYPE DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS counter
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 116011182793
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115942965692
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115997060478
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115961015961
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115879840106
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115950974701
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115925148820
+DCGM_FI_DEV_NVLINK_COUNT_TX_PACKETS{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115941379306
+# HELP DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES Total transmitted bytes on the link in NVLink5.
+# TYPE DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES counter
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8622952271990
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8559538513058
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8560667770896
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8621640468190
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8542250962440
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8609854865862
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8607649387938
+DCGM_FI_DEV_NVLINK_COUNT_TX_BYTES{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8545293556312
+# HELP DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS Total Received packets on the link in NVLink5.
+# TYPE DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS counter
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 116016879647
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115954578218
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115961083866
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115996992572
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115893061054
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115949358682
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115941364644
+DCGM_FI_DEV_NVLINK_COUNT_RX_PACKETS{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 115925163482
+# HELP DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES Total Received bytes on the link in NVLink5.
+# TYPE DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES counter
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8626846119686
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8559373189036
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8621644814174
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8560663424912
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8542775678376
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8605257140620
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8545292618008
+DCGM_FI_DEV_NVLINK_COUNT_RX_BYTES{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 8607650326306
+# HELP DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT Effective BER for effective errors (float).
+# TYPE DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT counter
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_BER_FLOAT{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0.000000
+# HELP DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS Sum of the number of errors in each Nvlink packet.
+# TYPE DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS counter
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="0",UUID="GPU-REF-0",pci_bus_id="00000000:ED:00.0",device="nvidia0",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="1",UUID="GPU-REF-1",pci_bus_id="00000000:EF:00.0",device="nvidia1",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="2",UUID="GPU-REF-2",pci_bus_id="00000000:B9:00.0",device="nvidia2",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="3",UUID="GPU-REF-3",pci_bus_id="00000000:BB:00.0",device="nvidia3",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="4",UUID="GPU-REF-4",pci_bus_id="00000000:83:00.0",device="nvidia4",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="5",UUID="GPU-REF-5",pci_bus_id="00000000:81:00.0",device="nvidia5",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="6",UUID="GPU-REF-6",pci_bus_id="00000000:4F:00.0",device="nvidia6",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+DCGM_FI_DEV_NVLINK_COUNT_EFFECTIVE_ERRORS{gpu="7",UUID="GPU-REF-7",pci_bus_id="00000000:4D:00.0",device="nvidia7",modelName="ZW-M890P",hostname="worker-node",PodSource="ecs",pod_source="ecs"} 0
+# HELP nvidia_gpu_allocated_num_devices Number of allocated GPU devices, Warining: it will be DEPRECATED in future,replace it by allocated_num_devices
+# TYPE nvidia_gpu_allocated_num_devices gauge
+nvidia_gpu_allocated_num_devices{pod_source="ecs"} 0
+# HELP nvidia_gpu_duty_cycle GPU utilization of device, Warining: it will be DEPRECATED in future,replace it by DCGM_FI_DEV_GPU_UTIL
+# TYPE nvidia_gpu_duty_cycle gauge
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 0
+nvidia_gpu_duty_cycle{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 0
+# HELP nvidia_gpu_memory_allocated_bytes Allocated memory of the GPU device in bytes, Warining: it will be DEPRECATED in future
+# TYPE nvidia_gpu_memory_allocated_bytes gauge
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 0
+nvidia_gpu_memory_allocated_bytes{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 0
+# HELP nvidia_gpu_memory_total_bytes Total memory of the GPU device, Warining: it will be DEPRECATED in future,replace it by DCGM_CUSTOM_DEV_FB_TOTAL
+# TYPE nvidia_gpu_memory_total_bytes gauge
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 154618822656
+nvidia_gpu_memory_total_bytes{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 154618822656
+# HELP nvidia_gpu_memory_used_bytes Memory used by the GPU device, Warining: it will be DEPRECATED in future,replace it by DCGM_FI_DEV_FB_USED
+# TYPE nvidia_gpu_memory_used_bytes gauge
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 117109161984
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 117390180352
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 117385986048
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 117390180352
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 131687514112
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 131690659840
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 131690659840
+nvidia_gpu_memory_used_bytes{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 131690659840
+# HELP nvidia_gpu_num_devices Number of GPU devices, Warining: it will be DEPRECATED in future,replace it by num_devices
+# TYPE nvidia_gpu_num_devices gauge
+nvidia_gpu_num_devices{pod_source="ecs"} 8
+# HELP nvidia_gpu_power_usage_milliwatts Power usage of the GPU device in milliwatts, Warining: it will be DEPRECATED in future,replace it by DCGM_FI_DEV_POWER_USAGE
+# TYPE nvidia_gpu_power_usage_milliwatts gauge
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 219620
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 215000
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 220020
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 217500
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 212820
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 216400
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 222520
+nvidia_gpu_power_usage_milliwatts{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 219470
+# HELP nvidia_gpu_sharing_memory Sharing memory of the GPU device in bytes, Warining: it will be DEPRECATED in future
+# TYPE nvidia_gpu_sharing_memory gauge
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 0
+nvidia_gpu_sharing_memory{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 0
+# HELP nvidia_gpu_temperature_celsius Temperature of the GPU device in celsius, Warining: it will be DEPRECATED in future, replace it by DCGM_FI_DEV_GPU_TEMP
+# TYPE nvidia_gpu_temperature_celsius gauge
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="0",minor_number="0",pod_source="ecs",uuid="GPU-11d4330c-4062-0214-0000-000000000000"} 38
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="1",minor_number="1",pod_source="ecs",uuid="GPU-11d4330c-0170-041c-0000-000000000000"} 41
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="2",minor_number="2",pod_source="ecs",uuid="GPU-11d43310-c7a0-0608-0000-000000000000"} 40
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="3",minor_number="3",pod_source="ecs",uuid="GPU-11d43324-c8f0-0214-0000-000000000000"} 34
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="4",minor_number="4",pod_source="ecs",uuid="GPU-11d4330c-0120-0828-0000-000000000000"} 34
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="5",minor_number="5",pod_source="ecs",uuid="GPU-11d43310-8701-0318-0000-000000000000"} 38
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="6",minor_number="6",pod_source="ecs",uuid="GPU-11d42308-87b0-0604-0000-000000000000"} 39
+nvidia_gpu_temperature_celsius{allocate_mode="none",gpu_index="7",minor_number="7",pod_source="ecs",uuid="GPU-11d42308-4740-0b08-0000-000000000000"} 35
+pod "probe-official2" deleted from thead-ppu namespace

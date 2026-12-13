@@ -1,0 +1,47 @@
+# ppu-smi -q reference (official thead-ppu device plugin allocation)
+#
+# One Pod requested 1 PPU; only that card's /dev node and the shared control
+# nodes were injected. UUIDs are anonymized; hostnames are not recorded.
+
+Attached PPUs: 1
+PPU UUID: GPU-REF-6
+
+Memory Usage:
+  Total: 147456 MiB
+  Used:  125591 MiB
+  Free:  21865 MiB
+
+Utilization:
+  Ppu: 0 %
+  Core: 0 %
+  Memory: 85 %
+
+ECC Errors:
+  DRAM Uncorrectable: 0
+
+Retired Pages:
+  Pending Page Blacklist: No
+
+Remapped Rows:
+  Pending: No
+  Remapping Failure Occurred: No
+
+Xid Errors:
+  PPU Reset Correctable: N/A
+  OS Reboot Correctable: N/A
+  Cold Reboot Correctable: N/A
+
+Temperature:
+  PPU Current Temp: 39 C
+  Memory Current Temp: 43 C
+
+Power Draw: 222.47 W
+
+Clocks:
+  CU: 1300 MHz
+  Memory: 1600 MHz
+  Video: 925 MHz
+
+Applications Clocks:
+  CU: 1300 MHz
+  Memory: 1600 MHz

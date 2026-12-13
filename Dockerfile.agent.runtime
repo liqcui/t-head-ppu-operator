@@ -1,0 +1,22 @@
+# Runtime-only agent image for air-gapped environments.
+#
+# The base is deliberately a glibc distribution: ppu-smi is dynamically
+# linked, so a scratch image cannot execute it. This image copies the
+# already-built static binary from bin/.
+#
+#   make build
+#   docker build -f Dockerfile.agent.runtime \
+#     --build-arg BASE_IMAGE=docker.m.daocloud.io/library/ubuntu:24.04 \
+#     -t harbor.isuanova.com/t-head/ppu/t-head-gpu-agent:v0.1.9 .
+ARG BASE_IMAGE=docker.m.daocloud.io/library/ubuntu:24.04
+FROM ${BASE_IMAGE}
+
+LABEL org.opencontainers.image.title="t-head-gpu-agent" \
+      org.opencontainers.image.description="Node agent for T-Head Zhenwu PPU" \
+      org.opencontainers.image.source="https://github.com/liqcui/t-head-ppu-operator" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+COPY bin/ppu-agent /ppu-agent
+EXPOSE 9402
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["/ppu-agent"]

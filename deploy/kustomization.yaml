@@ -1,17 +1,36 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: ppu-system
+namespace: thead-operator
 
 resources:
   - namespace.yaml
-  - crd/ppu.example.com_ppuclusterpolicies.yaml
+  - crd/ppu.alibabacloud.com_ppuclusterpolicies.yaml
   - rbac/rbac.yaml
   - manager/deployment.yaml
+  - manager/service.yaml
+  - manager/pdb.yaml
+  - networkpolicy.yaml
 
-commonLabels:
-  app.kubernetes.io/part-of: t-head-gpu-operator
+labels:
+  - includeSelectors: false
+    pairs:
+      app.kubernetes.io/part-of: t-head-gpu-operator
 
 images:
-  - name: harbor.isuanova.com/suanova/t-head-gpu-operator
-    newTag: v0.1.0
+  - name: harbor.isuanova.com/t-head/ppu/t-head-gpu-operator
+    newTag: v0.1.9
+  - name: harbor.isuanova.com/t-head/ppu/t-head-gpu-agent
+    newTag: v0.1.9
+
+# The agent image is also passed as --agent-image, which kustomize images:
+# cannot rewrite. Keep the two in sync; this patch makes a version bump a
+# single edit.
+patches:
+  - target:
+      kind: Deployment
+      name: t-head-gpu-operator
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/args/4
+        value: --agent-image=harbor.isuanova.com/t-head/ppu/t-head-gpu-agent:v0.1.9

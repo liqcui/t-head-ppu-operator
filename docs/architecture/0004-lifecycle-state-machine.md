@@ -70,9 +70,9 @@ t0+30s driver.Render → apply driver-check DS（nodeSelector=pci-1ded.present�
 t0+35s driver ready → 节点获得 gpu.ready=true + 驱动版本标签
 t0+35s devicePlugin.Render → apply plugin DS（nodeSelector=gpu.ready=true）
 t0+38s plugin 注册 → allocatable 出现 alibabacloud.com/ppu
-t0+38s labeler.Render → apply labeler DS（全节点）
+t0+38s labeler.Render → apply labeler DS（PPU 节点）
 t0+40s labeler 写 gpu.installed/gpu.count
-t0+40s topology/metrics 并行 apply
+t0+40s topology/metrics/exporter 并行 apply
 t0+45s validator Job → Complete
 t0+45s phase=Ready
 ```
@@ -86,7 +86,7 @@ t0+45s phase=Ready
 ```
 driver.Status → NotReady{reason: DriverMissing, message: "/sys/module/alixpu not found on 2/2 nodes"}
 devicePlugin → Blocked{reason: DependencyNotReady}
-labeler → 仍运行（全节点），写 installed=false, count=0
+labeler → 仍运行（PPU 节点），写 installed=false, count=0
 phase=NotReady, condition Ready=False reason=ComponentNotReady
 ```
 

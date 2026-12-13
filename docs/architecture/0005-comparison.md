@@ -7,11 +7,11 @@
 | 能力 | NVIDIA GPU Operator | ROCm GPU Operator | 本工程 | 说明 |
 |---|---|---|---|---|
 | 声明式入口 | `ClusterPolicy`（集群级单例） | `DeviceConfig`（集群级单例） | `PPUClusterPolicy` | 借 NVIDIA 的组件枚举 + 无障碍默认值 |
-| 驱动安装 | ✅ 容器化驱动 DS，DKMS | ✅ driver-installer DS | ⚠️ 仅校验（`mode: managed` 可选） | 前提不同：平头哥驱动由装机镜像管 |
+| 驱动安装 | ✅ 容器化驱动 DS，DKMS | ✅ driver-installer DS | ✅ `mode: auto/managed` 特权 installer；`auto` 在宿主机已有驱动时复用（pre-install） | 默认 `host` 只校验；安装流程可配置 |
 | 容器运行时注入 | ✅ nvidia-container-toolkit 改 OCI | ✅ 同 | ❌ 不需要 | 平头哥无 runtime hook，靠 DeviceSpec |
 | 设备插件 | ✅ | ✅ | ✅ | 资源名沿用官方 `alibabacloud.com/ppu` |
-| 节点打标 | GFD（独立 DS） | node-labeller | labeler（同二进制多模式） | 借鉴 GFD 的「全节点写，含 false」 |
-| 指标 | DCGM Exporter | device-metrics-exporter | 自研 exporter，DCGM 兼容命名 | 目标是复用现成面板 |
+| 节点打标 | GFD（独立 DS） | node-labeller | labeler（同二进制多模式） | PPU 节点写；非 PPU 节点无标签 |
+| 指标 | DCGM Exporter | device-metrics-exporter | 内置 exporter + 可选官方 DCGM exporter 复用 | `spec.metrics` 为轻量 agent 指标，`spec.exporter` 直接复用官方镜像 |
 | 特征发现 | NFD + NodeFeatureRule | NFD | NFD + NodeFeatureRule | 一致 |
 | 分区 | MIG Manager | 无 | 未实现（M890 无硬件 MIG） | 预留字段 |
 | 验证 | operator-validator + cuda-validator | test-runner | validator Job | 借鉴「部署后真起 Pod 验证」 |
@@ -39,16 +39,18 @@ kubelet → device plugin 返回 DeviceSpec
 
 所以本工程**没有** toolkit 组件。保留一个空组件只会让人怀疑「是不是漏配了」。
 
-### 2.2 为什么 driver 是校验器
+### 2.2 driver：默认校验器，auto/managed 可安装
 
-NVIDIA 的驱动安装组件之所以成立，是因为它控制驱动来源与版本矩阵（driver 版本 ↔ CUDA 版本 ↔ GPU 型号，官方有兼容表）。平头哥的驱动来源是装机镜像，版本与内核强绑定，Operator 无法也不应该介入。
+NVIDIA 的驱动安装组件之所以成立，是因为它控制驱动来源与版本矩阵（driver 版本 ↔ CUDA 版本 ↔ GPU 型号，官方有兼容表）。平头哥的参考场景是驱动由装机镜像统一提供、版本与内核强绑定，所以默认 `mode: host` 只做校验，不引入第二个驱动所有者。
 
-强行做「容器化装 KMD」的代价：
-- 需要每台机器上有匹配的 `linux-headers`（离线场景要额外分发）；
-- `alipci`/`alixpu`/`alixpu_peermem` 三模块必须同版本加载，失败中断会留下半加载状态；
-- 与装机镜像形成双所有者。
+但并非所有集群都有装机镜像管理驱动，因此提供 `mode: auto`（推荐）和 `mode: managed`：
 
-收益（自愈驱动）在离线场景几乎用不到——驱动不会「自己坏」，坏了通常要重启。
+- installer 先检查 `/sys/module/alixpu/version`，已存在则直接复用宿主驱动（pre-install 路径），不覆盖、不卸载；
+- 不存在时优先执行 `/opt/ppu-driver/install.sh`（vendor installer），否则按 `alipci` → `alixpu` → `alixpu_peermem` 顺序 `modprobe`/`insmod`；
+- 安装失败则 installer CrashLoop，`reason=DriverInstallerNotReady`，不会静默放过；
+- watchdog 仍负责版本校验并写 `gpu.ready`，两条路径共用同一套状态机。
+
+容器化安装的代价（需要匹配的 `linux-headers`、三模块必须同版本、与装机镜像双所有者）仍然存在，所以默认不是 `managed`；`auto` 是给「部分节点有驱动、部分没有」的混合集群用的幂等模式。
 
 ### 2.3 为什么多一个 `Blocked`
 
@@ -62,7 +64,7 @@ NVIDIA 的 ClusterPolicy 顶层只有 `ready/notReady`。真实故障里，`notR
 
 ## 3. 从 ROCm 借的两点
 
-1. **组件清单极简**：ROCm operator 只有 7 个组件，没有 NVIDIA 的 15 个。本工程保持 7 个，避免「组件爆炸」。
+1. **组件清单极简**：ROCm operator 只有 7 个组件，没有 NVIDIA 的 15 个。本工程保持 8 个（多一个可选的官方 exporter），避免「组件爆炸」。
 2. **单二进制思路**：ROCm 的 `device-plugin`、`node-labeller`、`metrics-exporter` 共享一套设备发现代码（`internal/device`）。本工程采用同样结构（`internal/ppu` 是唯一事实源），但更进一步合并成一个进程。
 
 ## 4. 明确不借的
