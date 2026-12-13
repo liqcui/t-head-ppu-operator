@@ -1,0 +1,111 @@
+# Two service accounts, two very different privilege levels.
+#
+#   ppu-operator : control plane. Can manage DaemonSets/Jobs/NodeFeatureRules in
+#                  the install namespace and patch Nodes. No hostPath, no exec.
+#   ppu-agent    : node plane. Needs no cluster write access beyond patching its
+#                  own Node's labels/annotations/conditions. All device access is
+#                  through hostPath, which RBAC does not govern at all.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ppu-operator
+  namespace: ppu-system
+  labels:
+    app.kubernetes.io/part-of: t-head-gpu-operator
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ppu-agent
+  namespace: ppu-system
+  labels:
+    app.kubernetes.io/part-of: t-head-gpu-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ppu-operator
+  labels:
+    app.kubernetes.io/part-of: t-head-gpu-operator
+rules:
+  - apiGroups: ["ppu.example.com"]
+    resources: ["ppuclusterpolicies"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["ppu.example.com"]
+    resources: ["ppuclusterpolicies/status"]
+    verbs: ["get", "update", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["daemonsets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["services", "configmaps"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+  - apiGroups: ["nfd.k8s-sigs.io"]
+    resources: ["nodefeaturerules"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  # Needed for the duplicate-resource-owner guard: it lists DaemonSets across
+  # namespaces to find an ACK plugin that reports the same resource.
+  - apiGroups: ["apps"]
+    resources: ["daemonsets"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ppu-operator
+  labels:
+    app.kubernetes.io/part-of: t-head-gpu-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ppu-operator
+subjects:
+  - kind: ServiceAccount
+    name: ppu-operator
+    namespace: ppu-system
+---
+# The agent only patches its own Node. Kubernetes cannot restrict `nodes patch`
+# to a single object, so this role is cluster-wide by necessity; the code limits
+# itself to the ppu.example.com/ label prefix and uses merge patches so it cannot
+# clobber keys written by others.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ppu-agent
+  labels:
+    app.kubernetes.io/part-of: t-head-gpu-operator
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "watch", "patch"]
+  - apiGroups: [""]
+    resources: ["nodes/status"]
+    verbs: ["get", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ppu-agent
+  labels:
+    app.kubernetes.io/part-of: t-head-gpu-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ppu-agent
+subjects:
+  - kind: ServiceAccount
+    name: ppu-agent
+    namespace: ppu-system

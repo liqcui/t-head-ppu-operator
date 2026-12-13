@@ -1,0 +1,20 @@
+# Node agent image.
+#
+# scratch on purpose: the agent must not be able to exec vendor tools by
+# accident, and a 15MB image transfers well over an offline sneakernet. The only
+# thing it ever touches is /dev, so it has no use for a shell, libc, or the
+# PPU SDK. If you enable --sdk-path the SDK is mounted from the host at runtime,
+# not baked in.
+FROM golang:1.22 AS build
+WORKDIR /src
+COPY go.mod go.sum* ./
+RUN go mod download || true
+COPY . .
+ARG VERSION=v0.1.0
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
+    -ldflags "-s -w -X github.com/liqcui/t-head-gpu-operator/internal/version.Version=${VERSION}" \
+    -o /out/ppu-agent ./cmd/agent
+
+FROM scratch
+COPY --from=build /out/ppu-agent /ppu-agent
+ENTRYPOINT ["/ppu-agent"]

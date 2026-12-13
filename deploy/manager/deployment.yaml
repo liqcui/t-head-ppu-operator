@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: t-head-gpu-operator
+  namespace: ppu-system
+  labels:
+    app.kubernetes.io/name: t-head-gpu-operator
+    app.kubernetes.io/part-of: t-head-gpu-operator
+spec:
+  # Two replicas with leader election: the manager is not on the data path, so a
+  # restart costs nothing, but an unplanned outage during an upgrade is worth
+  # avoiding.
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: t-head-gpu-operator
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: t-head-gpu-operator
+    spec:
+      serviceAccountName: ppu-operator
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: manager
+          image: harbor.isuanova.com/suanova/t-head-gpu-operator:v0.1.0
+          imagePullPolicy: IfNotPresent
+          args:
+            - --leader-elect=true
+            - --metrics-addr=:8080
+            - --health-probe-addr=:8081
+            - --namespace=ppu-system
+            - --agent-image=harbor.isuanova.com/suanova/t-head-gpu-agent:v0.1.0
+          ports:
+            - name: metrics
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      # Control plane must not be evicted by GPU workload pressure.
+      priorityClassName: system-cluster-critical
+      tolerations:
+        - operator: Exists

@@ -1,0 +1,59 @@
+# Default policy. Every field is optional; this file exists to be reviewed and
+# diffs to be readable, not because the operator needs it.
+#
+# Apply with: kubectl apply -f deploy/samples/ppuclusterpolicy_default.yaml
+apiVersion: ppu.example.com/v1alpha1
+kind: PPUClusterPolicy
+metadata:
+  name: cluster
+spec:
+  namespace: ppu-system
+
+  nodeFeature:
+    state: enabled
+    # 03 = display/AI accelerator class. Widening beyond this makes NFD report
+    # every PCI device, which bloats node objects for no benefit.
+    deviceClassWhitelist: ["03"]
+
+  driver:
+    state: enabled
+    # host = validate only. The KMD belongs to the provisioning image; see
+    # docs/decisions/0002-no-toolkit-component.md and README §5.
+    mode: host
+    # Optional: refuse nodes older than this. Empty disables the check.
+    minVersion: ""
+    image: harbor.isuanova.com/suanova/t-head-gpu-agent
+    version: v0.1.0
+
+  devicePlugin:
+    state: enabled
+    resourceName: alibabacloud.com/ppu
+    # Label the cards visible in the container the way AI Stack does. Remove if
+    # your workloads do not expect it.
+    allocateEnv:
+      - PPU_VISIBLE_DEVICES={INDICES}
+      - PPU_DEVICE_UUIDS={UUIDS}
+    # Leave empty to keep the agent free of the PPU SDK. Set to the host SDK
+    # root only when you need ppu-smi based health columns.
+    sdkPath: ""
+    image: harbor.isuanova.com/suanova/t-head-gpu-agent
+    version: v0.1.0
+
+  labeler:
+    state: enabled
+    labelPrefix: ppu.example.com/
+    factsPath: /etc/ppu/node-facts.json
+    image: harbor.isuanova.com/suanova/t-head-gpu-agent
+    version: v0.1.0
+
+  topology:
+    state: enabled
+
+  metrics:
+    state: enabled
+    port: 9402
+
+  validator:
+    state: enabled
+    # Must exist in your offline registry. Override with a pinned busybox.
+    testImage: busybox:1.36

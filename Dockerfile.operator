@@ -1,0 +1,17 @@
+# Control plane image. Distroless-ish scratch: the manager needs a CA bundle
+# only if it talks TLS to the API server with a custom CA, which in-cluster it
+# does not (the token/CA are mounted by the pod).
+FROM golang:1.22 AS build
+WORKDIR /src
+COPY go.mod go.sum* ./
+RUN go mod download || true
+COPY . .
+ARG VERSION=v0.1.0
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
+    -ldflags "-s -w -X github.com/liqcui/t-head-gpu-operator/internal/version.Version=${VERSION}" \
+    -o /out/t-head-gpu-operator ./cmd/manager
+
+FROM gcr.io/distroless/static:nonroot
+COPY --from=build /out/t-head-gpu-operator /t-head-gpu-operator
+USER 65532:65532
+ENTRYPOINT ["/t-head-gpu-operator"]
