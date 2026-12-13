@@ -1,0 +1,56 @@
+# Optional: ServiceMonitor for the operator's own controller-runtime metrics.
+# Requires prometheus-operator CRDs. Apply with:
+#   kubectl apply -f deploy/monitoring/servicemonitor.yaml
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: t-head-gpu-operator
+  namespace: thead-operator
+  labels:
+    app.kubernetes.io/name: t-head-gpu-operator
+    app.kubernetes.io/part-of: t-head-gpu-operator
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: t-head-gpu-operator
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics
+---
+# Optional: scrape the official PPU exporter (port 9400). The operator creates
+# the DaemonSet and Service when spec.exporter.state=enabled.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ppu-exporter
+  namespace: thead-operator
+  labels:
+    app.kubernetes.io/name: ppu-exporter
+    app.kubernetes.io/part-of: t-head-gpu-operator
+spec:
+  selector:
+    matchLabels:
+      app: ppu-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics
+---
+# Optional: scrape the lightweight agent exporter on :9402.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ppu-metrics
+  namespace: thead-operator
+  labels:
+    app.kubernetes.io/name: ppu-metrics
+    app.kubernetes.io/part-of: t-head-gpu-operator
+spec:
+  selector:
+    matchLabels:
+      app: ppu-metrics
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics

@@ -12,6 +12,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 	"time"
@@ -91,15 +92,33 @@ func Build(inv *ppu.Inventory) Report {
 
 // Annotate writes the report to the node. The patch is a merge patch keyed by
 // annotation name so other writers' annotations survive.
+//
+// The report contains a timestamp, so a naive implementation would patch the
+// node on every 5s discovery tick. Compare everything except GeneratedAt and
+// skip the write when the grouping is unchanged.
 func Annotate(ctx context.Context, client kubernetes.Interface, nodeName, prefix string, inv *ppu.Inventory) error {
-	body, err := json.Marshal(Build(inv))
+	report := Build(inv)
+	key := AnnotationKey(prefix)
+
+	node, err := client.CoreV1().Nodes().Get(ctx, nodeName, metav1.GetOptions{})
+	if err != nil {
+		return fmt.Errorf("get node %s: %w", nodeName, err)
+	}
+	if existing, ok := node.Annotations[key]; ok {
+		var old Report
+		if json.Unmarshal([]byte(existing), &old) == nil && sameGrouping(old, report) {
+			return nil
+		}
+	}
+
+	body, err := json.Marshal(report)
 	if err != nil {
 		return fmt.Errorf("marshal topology: %w", err)
 	}
 
 	patch, err := json.Marshal(map[string]interface{}{
 		"metadata": map[string]interface{}{
-			"annotations": map[string]string{AnnotationKey(prefix): string(body)},
+			"annotations": map[string]string{key: string(body)},
 		},
 	})
 	if err != nil {
@@ -111,6 +130,12 @@ func Annotate(ctx context.Context, client kubernetes.Interface, nodeName, prefix
 		return fmt.Errorf("patch topology annotation: %w", err)
 	}
 	return nil
+}
+
+func sameGrouping(a, b Report) bool {
+	a.GeneratedAt = time.Time{}
+	b.GeneratedAt = time.Time{}
+	return reflect.DeepEqual(a, b)
 }
 
 // Parse is used by the scheduler/manager side and by tests.

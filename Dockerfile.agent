@@ -1,20 +1,53 @@
 # Node agent image.
 #
-# scratch on purpose: the agent must not be able to exec vendor tools by
-# accident, and a 15MB image transfers well over an offline sneakernet. The only
-# thing it ever touches is /dev, so it has no use for a shell, libc, or the
-# PPU SDK. If you enable --sdk-path the SDK is mounted from the host at runtime,
-# not baked in.
-FROM golang:1.22 AS build
+# The agent is a single binary in --mode all|device-plugin|labeler|driver|
+# exporter|topology|validator.
+#
+# Base image is distroless/cc, not scratch, on purpose: ppu-smi is a
+# dynamically linked glibc binary. A scratch image has no loader, so
+# --sdk-path (SDK metrics enrichment) could never work. distroless/cc adds
+# glibc and CA certificates (~20MB) while still shipping no shell or package
+# manager. The binary itself is static; the glibc is for the vendor SDK.
+#
+# Build args:
+#   VERSION / GIT_COMMIT / BUILD_DATE  injected with -ldflags
+#   GOPROXY                            module proxy (offline builds: goproxy.cn)
+#   BASE_IMAGE                         override for an air-gapped mirror
+#   TARGETOS / TARGETARCH              set by buildx for multi-arch builds
+ARG GO_VERSION=1.24
+ARG GO_IMAGE=golang:${GO_VERSION}
+FROM ${GO_IMAGE} AS build
+
+ARG GOPROXY=https://proxy.golang.org,direct
+ARG VERSION=v0.1.9
+ARG GIT_COMMIT=unknown
+ARG BUILD_DATE=unknown
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+
+ENV GOPROXY=${GOPROXY} GOFLAGS=-mod=mod
 WORKDIR /src
-COPY go.mod go.sum* ./
-RUN go mod download || true
+
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY . .
-ARG VERSION=v0.1.0
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
-    -ldflags "-s -w -X github.com/liqcui/t-head-gpu-operator/internal/version.Version=${VERSION}" \
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
+    -ldflags "-s -w \
+      -X github.com/liqcui/t-head-gpu-operator/internal/version.Version=${VERSION} \
+      -X github.com/liqcui/t-head-gpu-operator/internal/version.Commit=${GIT_COMMIT} \
+      -X github.com/liqcui/t-head-gpu-operator/internal/version.BuildDate=${BUILD_DATE}" \
     -o /out/ppu-agent ./cmd/agent
 
-FROM scratch
+ARG BASE_IMAGE=gcr.io/distroless/cc
+FROM ${BASE_IMAGE}
+
+LABEL org.opencontainers.image.title="t-head-gpu-agent" \
+      org.opencontainers.image.description="Node agent (device plugin, labeler, exporter, topology, validator) for T-Head Zhenwu PPU" \
+      org.opencontainers.image.source="https://github.com/liqcui/t-head-ppu-operator" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
 COPY --from=build /out/ppu-agent /ppu-agent
+EXPOSE 9402
+STOPSIGNAL SIGTERM
 ENTRYPOINT ["/ppu-agent"]

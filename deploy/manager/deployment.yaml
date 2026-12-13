@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: t-head-gpu-operator
-  namespace: ppu-system
+  namespace: thead-operator
   labels:
     app.kubernetes.io/name: t-head-gpu-operator
     app.kubernetes.io/part-of: t-head-gpu-operator
@@ -26,14 +26,14 @@ spec:
           type: RuntimeDefault
       containers:
         - name: manager
-          image: harbor.isuanova.com/suanova/t-head-gpu-operator:v0.1.0
+          image: harbor.isuanova.com/t-head/ppu/t-head-gpu-operator:v0.1.9
           imagePullPolicy: IfNotPresent
           args:
             - --leader-elect=true
             - --metrics-addr=:8080
             - --health-probe-addr=:8081
-            - --namespace=ppu-system
-            - --agent-image=harbor.isuanova.com/suanova/t-head-gpu-agent:v0.1.0
+            - --namespace=thead-operator
+            - --agent-image=harbor.isuanova.com/t-head/ppu/t-head-gpu-agent:v0.1.9
           ports:
             - name: metrics
               containerPort: 8080

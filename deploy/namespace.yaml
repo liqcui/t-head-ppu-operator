@@ -1,6 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: ppu-system
+  name: thead-operator
   labels:
     app.kubernetes.io/part-of: t-head-gpu-operator
+    # The node agent mounts /dev, /sys, /proc and the kubelet device-plugin
+    # socket; it is privileged on distributions whose device cgroup denies
+    # /dev/alixpu-caps to unprivileged containers. Audit/warn stay at the
+    # stricter baseline so drift is visible.
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline

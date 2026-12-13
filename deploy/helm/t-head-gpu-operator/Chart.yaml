@@ -1,0 +1,15 @@
+apiVersion: v2
+name: t-head-gpu-operator
+description: A Kubernetes operator for T-Head Zhenwu PPU (device plugin, driver validation, node labelling, topology, metrics, validator)
+type: application
+version: 0.1.9
+appVersion: "v0.1.9"
+home: https://github.com/liqcui/t-head-ppu-operator
+sources:
+  - https://github.com/liqcui/t-head-ppu-operator
+keywords:
+  - ppu
+  - t-head
+  - zhenwu
+  - gpu-operator
+  - device-plugin

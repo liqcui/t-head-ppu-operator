@@ -44,6 +44,10 @@ type Server struct {
 
 	stopOnce sync.Once
 	stopped  chan struct{}
+
+	// statFunc is indirected so tests can validate Allocate without real
+	// character devices. Production uses os.Stat.
+	statFunc func(string) (os.FileInfo, error)
 }
 
 // NewServer builds a device plugin server. allocateEnv entries use {INDICES}
@@ -56,6 +60,7 @@ func NewServer(resourceName, devRoot string, allocateEnv []string) *Server {
 		devices:      map[string]ppu.Device{},
 		updateCh:     make(chan struct{}, 1),
 		stopped:      make(chan struct{}),
+		statFunc:     os.Stat,
 	}
 }
 
@@ -201,8 +206,23 @@ func (s *Server) Allocate(ctx context.Context, req *pluginapi.AllocateRequest) (
 			if !ok {
 				return nil, fmt.Errorf("requested device %q is not advertised", id)
 			}
-
-			for _, p := range ppu.ResolveCardNode(s.devRoot, d) {
+			// Re-check at Allocate time: a card can become unhealthy between
+			// the last ListAndWatch and container creation.
+			if !d.Health.Allocatable() {
+				return nil, fmt.Errorf("requested device %q is not healthy (%s)", id, d.Health)
+			}
+			if len(d.DevNodes) == 0 {
+				return nil, fmt.Errorf("requested device %q has no verified /dev node", id)
+			}
+			paths := ppu.ResolveCardNode(s.devRoot, d)
+			stat := s.statFunc
+			if stat == nil {
+				stat = os.Stat
+			}
+			for _, p := range paths {
+				if _, err := stat(p); err != nil {
+					return nil, fmt.Errorf("device node %s unavailable: %w", p, err)
+				}
 				cresp.Devices = append(cresp.Devices, &pluginapi.DeviceSpec{
 					ContainerPath: p,
 					HostPath:      p,
@@ -234,9 +254,13 @@ func (s *Server) Allocate(ctx context.Context, req *pluginapi.AllocateRequest) (
 }
 
 // GetDevicePluginOptions declares what we support. PreStartContainer stays off
-// because there is no per-container reset step for PPU.
+// because there is no per-container reset step for PPU; GetPreferredAllocation
+// is implemented below, so advertise it.
 func (s *Server) GetDevicePluginOptions(context.Context, *pluginapi.Empty) (*pluginapi.DevicePluginOptions, error) {
-	return &pluginapi.DevicePluginOptions{}, nil
+	return &pluginapi.DevicePluginOptions{
+		PreStartRequired:                false,
+		GetPreferredAllocationAvailable: true,
+	}, nil
 }
 
 // GetPreferredAllocation lets kubelet delegate card picking. We prefer the

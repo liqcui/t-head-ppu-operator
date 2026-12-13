@@ -1,10 +1,10 @@
 // Package v1alpha1 contains the API schema for the T-Head PPU operator.
 //
-// The group is ppu.example.com. It is deliberately the same prefix used for the
+// The group is ppu.alibabacloud.com. It is deliberately the same prefix used for the
 // node labels written by the operator, so that a single grep over a cluster
 // finds both the API objects and the node facts.
 //
-// +groupName=ppu.example.com
+// +groupName=ppu.alibabacloud.com
 package v1alpha1
 
 import (
@@ -13,7 +13,7 @@ import (
 )
 
 // GroupName is the API group of every object this operator owns.
-const GroupName = "ppu.example.com"
+const GroupName = "ppu.alibabacloud.com"
 
 // Version is the only served version. v1alpha1 because the spec is still
 // expected to grow fields (MIG, slicing) without conversion guarantees.

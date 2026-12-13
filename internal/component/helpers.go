@@ -37,7 +37,7 @@ func stripTag(image string) string {
 // LabelPrefix returns the label prefix in force for this policy.
 func LabelPrefix(p *v1alpha1.PPUClusterPolicy) string {
 	if p == nil || p.Spec.Labeler.LabelPrefix == "" {
-		return "ppu.example.com/"
+		return "ppu.alibabacloud.com/"
 	}
 	prefix := p.Spec.Labeler.LabelPrefix
 	if !strings.HasSuffix(prefix, "/") {

@@ -32,13 +32,13 @@ func init() {
 
 func main() {
 	var (
-		metricsAddr  = flag.String("metrics-addr", ":8080", "address for the operator's own metrics endpoint")
-		probeAddr    = flag.String("health-probe-addr", ":8081", "address for liveness/readiness probes")
-		leaderElect  = flag.Bool("leader-elect", true, "enable leader election (recommended with 2 replicas)")
-		image        = flag.String("agent-image", "harbor.isuanova.com/suanova/t-head-gpu-agent:v0.1.0", "default image for agent components")
-		nfdImage     = flag.String("nfd-image", "registry.k8s.io/nfd/node-feature-discovery:v0.16.4", "default NFD image")
-		defaultNS    = flag.String("namespace", "ppu-system", "namespace the operator installs components into")
-		showVersion  = flag.Bool("version", false, "print version and exit")
+		metricsAddr = flag.String("metrics-addr", ":8080", "address for the operator's own metrics endpoint")
+		probeAddr   = flag.String("health-probe-addr", ":8081", "address for liveness/readiness probes")
+		leaderElect = flag.Bool("leader-elect", true, "enable leader election (recommended with 2 replicas)")
+		image       = flag.String("agent-image", "harbor.isuanova.com/t-head/ppu/t-head-gpu-agent:v0.1.9", "default image for agent components")
+		nfdImage    = flag.String("nfd-image", "registry.k8s.io/nfd/node-feature-discovery:v0.16.4", "default NFD image")
+		defaultNS   = flag.String("namespace", "thead-operator", "namespace the operator installs components into")
+		showVersion = flag.Bool("version", false, "print version and exit")
 	)
 
 	klog.InitFlags(nil)
@@ -60,7 +60,7 @@ func main() {
 		Metrics:                metricsserver.Options{BindAddress: *metricsAddr},
 		HealthProbeBindAddress: *probeAddr,
 		LeaderElection:         *leaderElect,
-		LeaderElectionID:       "t-head-gpu-operator.ppu.example.com",
+		LeaderElectionID:       "t-head-gpu-operator.ppu.alibabacloud.com",
 	})
 	if err != nil {
 		setupLog.Error(err, "unable to create manager")

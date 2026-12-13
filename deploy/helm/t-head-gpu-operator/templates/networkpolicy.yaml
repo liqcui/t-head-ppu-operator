@@ -1,0 +1,24 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: thead-operator-ingress
+  namespace: {{ include "tgo.namespace" . }}
+  labels:
+    {{- include "tgo.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - port: {{ .Values.metrics.port }}
+          protocol: TCP
+        - port: {{ .Values.metrics.probePort }}
+          protocol: TCP
+        - port: {{ .Values.policy.metrics.port }}
+          protocol: TCP
+  egress:
+    - {}
+{{- end }}

@@ -1,9 +1,10 @@
-// Package labeler computes and patches the ppu.example.com/gpu.* node label
+// Package labeler computes and patches the ppu.alibabacloud.com/gpu.* node label
 // family.
 //
-// It runs on every node, including nodes without PPU, so that installed=false
-// is always present. That is what makes "select a usable PPU node" a single
-// label selector instead of a guess.
+// The DaemonSet is constrained to nodes that already carry a PPU presence label
+// (NFD or the CubeStack installer), so non-PPU nodes never run it and do not get
+// an installed=false label. That matches the operator's "labeler only on PPU
+// nodes" policy while still keeping the label contract deterministic.
 package labeler
 
 import (
@@ -17,8 +18,11 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/kubernetes"
+	"k8s.io/client-go/util/retry"
 	"k8s.io/klog/v2"
 
+	"github.com/liqcui/t-head-gpu-operator/internal/nodealloc"
+	"github.com/liqcui/t-head-gpu-operator/internal/nodeinfo"
 	"github.com/liqcui/t-head-gpu-operator/internal/ppu"
 )
 
@@ -49,19 +53,35 @@ func Compute(inv *ppu.Inventory, facts ppu.NodeFacts, prefix string) Labels {
 	l[prefix+"gpu.count"] = fmt.Sprintf("%d", count)
 	l[prefix+"vendor"] = "t-head"
 
+	model := dominantModel(alloc)
+	boardFacts := nodeinfo.FromBoardType(model)
+
 	product := facts.Product
 	if product == "" {
-		product = dominantModel(alloc)
+		product = boardFacts.Product
 	}
 	if product != "" {
 		l[prefix+"gpu.product"] = sanitize(product)
 	}
-
-	if facts.Family != "" {
-		l[prefix+"gpu.family"] = sanitize(facts.Family)
+	if model != "" {
+		l[prefix+"gpu.board"] = sanitize(model)
 	}
-	if facts.Memory != "" {
-		l[prefix+"gpu.memory"] = sanitize(facts.Memory)
+
+	family := facts.Family
+	if family == "" {
+		family = boardFacts.Family
+	}
+	if family != "" {
+		l[prefix+"gpu.family"] = sanitize(family)
+	}
+
+	memory := facts.Memory
+	if memory == "" && len(alloc) > 0 && alloc[0].MemoryMiB > 0 {
+		// ppu-smi reports MiB; labels are easier to consume in GiB.
+		memory = fmt.Sprintf("%dGiB", (alloc[0].MemoryMiB+1023)/1024)
+	}
+	if memory != "" {
+		l[prefix+"gpu.memory"] = sanitize(memory)
 	}
 
 	if len(inv.Devices) > 0 {
@@ -95,18 +115,33 @@ func DriverLabels(inv *ppu.Inventory, missingModules []string, prefix string) La
 // Patcher applies labels with a JSON merge patch, which merges per key. A
 // strategic-merge or full object update would clobber concurrent writers.
 type Patcher struct {
-	Client    kubernetes.Interface
-	NodeName  string
-	Prefix    string
-	FactsPath string
-	last      Labels
-	lastAt    time.Time
+	Client       kubernetes.Interface
+	NodeName     string
+	Prefix       string
+	FactsPath    string
+	ResourceName string
+	last         Labels
+	lastAt       time.Time
 }
 
 // Sync computes and applies labels if they changed since the last call.
 func (p *Patcher) Sync(ctx context.Context, inv *ppu.Inventory) error {
 	facts := ppu.ReadFacts(p.FactsPath)
 	next := Compute(inv, facts, p.Prefix)
+
+	// allocatable is the node's total capacity and never decreases when a Pod
+	// is scheduled (Kubernetes accounting lives in the scheduler). Expose the
+	// live allocated/free counts explicitly instead.
+	if allocated, err := nodealloc.AllocatedPPUs(ctx, p.Client, p.NodeName, p.ResourceName); err != nil {
+		klog.Warningf("count allocated PPUs: %v", err)
+	} else {
+		next[labelKey(p.Prefix, "gpu.allocated")] = fmt.Sprintf("%d", allocated)
+		free := len(inv.Allocatable()) - allocated
+		if free < 0 {
+			free = 0
+		}
+		next[labelKey(p.Prefix, "gpu.free")] = fmt.Sprintf("%d", free)
+	}
 
 	// gpu.ready is owned by the driver component; only merge it when this
 	// patcher is running in driver mode (Prefix is the same either way, so the
@@ -129,7 +164,11 @@ func (p *Patcher) Sync(ctx context.Context, inv *ppu.Inventory) error {
 
 	p.last = next
 	p.lastAt = time.Now()
-	klog.Infof("node labels synced: installed=%s count=%s", next[labelKey(p.Prefix, "gpu.installed")], next[labelKey(p.Prefix, "gpu.count")])
+	klog.Infof("node labels synced: installed=%s count=%s allocated=%s free=%s",
+		next[labelKey(p.Prefix, "gpu.installed")],
+		next[labelKey(p.Prefix, "gpu.count")],
+		next[labelKey(p.Prefix, "gpu.allocated")],
+		next[labelKey(p.Prefix, "gpu.free")])
 	return nil
 }
 
@@ -165,33 +204,35 @@ func PatchCondition(ctx context.Context, client kubernetes.Interface, nodeName s
 		message = "device plugin registered and device count matches"
 	}
 
-	node, err := client.CoreV1().Nodes().Get(ctx, nodeName, metav1.GetOptions{})
-	if err != nil {
-		return err
-	}
-
-	now := metav1.Now()
-	cond := corev1.NodeCondition{
-		Type:               "PPUReady",
-		Status:             status,
-		Reason:             reason,
-		Message:            message,
-		LastHeartbeatTime:  now,
-		LastTransitionTime: now,
-	}
-	for i := range node.Status.Conditions {
-		if node.Status.Conditions[i].Type == cond.Type {
-			if node.Status.Conditions[i].Status == cond.Status {
-				cond.LastTransitionTime = node.Status.Conditions[i].LastTransitionTime
-			}
-			node.Status.Conditions[i] = cond
-			_, err := client.CoreV1().Nodes().UpdateStatus(ctx, node, metav1.UpdateOptions{})
+	return retry.RetryOnConflict(retry.DefaultBackoff, func() error {
+		node, err := client.CoreV1().Nodes().Get(ctx, nodeName, metav1.GetOptions{})
+		if err != nil {
 			return err
 		}
-	}
-	node.Status.Conditions = append(node.Status.Conditions, cond)
-	_, err = client.CoreV1().Nodes().UpdateStatus(ctx, node, metav1.UpdateOptions{})
-	return err
+
+		now := metav1.Now()
+		cond := corev1.NodeCondition{
+			Type:               "PPUReady",
+			Status:             status,
+			Reason:             reason,
+			Message:            message,
+			LastHeartbeatTime:  now,
+			LastTransitionTime: now,
+		}
+		for i := range node.Status.Conditions {
+			if node.Status.Conditions[i].Type == cond.Type {
+				if node.Status.Conditions[i].Status == cond.Status {
+					cond.LastTransitionTime = node.Status.Conditions[i].LastTransitionTime
+				}
+				node.Status.Conditions[i] = cond
+				_, err := client.CoreV1().Nodes().UpdateStatus(ctx, node, metav1.UpdateOptions{})
+				return err
+			}
+		}
+		node.Status.Conditions = append(node.Status.Conditions, cond)
+		_, err = client.CoreV1().Nodes().UpdateStatus(ctx, node, metav1.UpdateOptions{})
+		return err
+	})
 }
 
 func dominantModel(devices []ppu.Device) string {
@@ -211,7 +252,9 @@ func dominantModel(devices []ppu.Device) string {
 
 func boundMode(d ppu.Device) string {
 	switch d.BoundDriver {
-	case "alixpu":
+	case "alipci", "alixpu":
+		// alipci is the real PCI driver name on M890P; alixpu is the KMD
+		// module name used by some images.
 		return "passthrough"
 	case "vfio-pci":
 		return "vfio"

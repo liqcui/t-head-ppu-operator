@@ -7,6 +7,7 @@ import (
 	"github.com/liqcui/t-head-gpu-operator/internal/component"
 	"github.com/liqcui/t-head-gpu-operator/internal/component/deviceplugin"
 	"github.com/liqcui/t-head-gpu-operator/internal/component/driver"
+	exportercomponent "github.com/liqcui/t-head-gpu-operator/internal/component/exporter"
 	"github.com/liqcui/t-head-gpu-operator/internal/component/labeler"
 	"github.com/liqcui/t-head-gpu-operator/internal/component/metrics"
 	"github.com/liqcui/t-head-gpu-operator/internal/component/nfd"
@@ -28,6 +29,7 @@ func (r *PolicyReconciler) buildComponents(namespace string) []component.Compone
 		labeler.New(r.Client, namespace, r.AgentImage),
 		topology.New(r.Client),
 		metrics.New(r.Client, namespace),
+		exportercomponent.New(r.Client, namespace),
 		validator.New(r.Client, namespace),
 	}
 }
@@ -51,6 +53,8 @@ func stateFor(p *v1alpha1.PPUClusterPolicy, name string) v1alpha1.ComponentState
 		return p.Spec.Topology.State
 	case "metrics":
 		return p.Spec.Metrics.State
+	case "exporter":
+		return p.Spec.Exporter.State
 	case "validator":
 		return p.Spec.Validator.State
 	default:

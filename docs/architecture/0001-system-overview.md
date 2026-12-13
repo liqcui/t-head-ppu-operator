@@ -4,12 +4,12 @@
 
 ## 1. 一句话
 
-一个 Kubernetes Operator，把平头哥 PPU 的七个节点侧组件（NFD/Driver/DevicePlugin/Labeler/Topology/Metrics/Validator）收敛成由单个 `PPUClusterPolicy` CRD 描述的声明式状态机。
+一个 Kubernetes Operator，把平头哥 PPU 的八个节点侧组件（NFD/Driver/DevicePlugin/Labeler/Topology/Metrics/Exporter/Validator）收敛成由单个 `PPUClusterPolicy` CRD 描述的声明式状态机。
 
 ## 2. 两层三面
 
 ```
-┌───────────────────────────── 控制面（Deployment, 1 副本） ─────────────────────────────┐
+┌───────────────────────────── 控制面（Deployment, 2 副本 + leader election） ─────────────┐
 │  PPUClusterPolicy Controller                                                          │
 │    ├─ 组件状态机：按序 Apply/Cleanup，逐组件回报状态                                     │
 │    ├─ 节点聚合器：统计 installed/ready 节点、总卡数、驱动版本分布                         │
@@ -43,17 +43,19 @@
 
 ```
 nodeFeature ──► driver ──► devicePlugin ──► validator
-                   │              ▲
-                   ├──► labeler ──┘
-                   ├──► topology
-                   └──► metrics
+    │              │              ▲
+    ├──► labeler   ├──► topology ─┤
+    │              ├──► metrics ──┤
+    │              └──► exporter ─┘
 ```
 
 读法：
 
-- `nodeFeature` 是唯一不需要前置的组件——它负责让后面所有组件能被调度到正确的节点上（NFD 打出 `pci-1ded.present`）。
+- `nodeFeature` 是唯一不需要前置的组件——它负责让后面所有组件能被调度到正确的节点上（NFD 打出 `pci-0302_1ded.present` / `thead.com/ppu.present`）。
 - `driver` 是**闸门**：校验不过时，`devicePlugin` 不启动，节点被标 `gpu.ready=false`。宁可不上报，也不上报一张用不了的卡（沿用原插件的判断）。
-- `labeler`/`topology`/`metrics` 依赖 `driver` 的校验结果，但彼此独立，可以并行。
+- `labeler` 只跑在 PPU 节点（nodeAffinity 选择 nodeFeature 打出的标签），不依赖 driver；这样 KMD 坏掉时它仍能写 `installed=false`。
+- `topology`/`metrics`/`exporter` 依赖 `devicePlugin`，但彼此独立，可以并行。
+- `exporter` 复用官方 AI Stack/DCGM exporter 镜像；`metrics` 是内置轻量 exporter，两者可同时存在。
 - `validator` 最后跑：它验的是「整条链路」，不是单组件。
 
 ## 4. 一次 Reconcile 做了什么
@@ -90,7 +92,7 @@ nodeFeature ──► driver ──► devicePlugin ──► validator
 | 层 | 载体 | 回答的问题 |
 |---|---|---|
 | 集群 | `PPUClusterPolicy.status.components[*].state/reason` | 哪个组件坏了，为什么 |
-| 节点 | `node.status.conditions`（`PPUReady`）+ `ppu.example.com/gpu.*` 标签 | 这个节点能不能跑 PPU 业务 |
+| 节点 | `node.status.conditions`（`PPUReady`）+ `ppu.alibabacloud.com/gpu.*` 标签 | 这个节点能不能跑 PPU 业务 |
 | 设备 | `/metrics` 的 `ppu_device_health`、插件日志 | 具体哪张卡坏了（Xid/ECC） |
 
 刻意**不**引入 `PPUNodeStatus` CRD：节点的硬件事实用标签表达（可被 `nodeSelector` 直接消费），细节用注解，不需要一个新对象增加 API 面积。这与 NFD/GFD 的选择一致。
@@ -98,5 +100,5 @@ nodeFeature ──► driver ──► devicePlugin ──► validator
 ## 7. 非目标
 
 - 不是调度器。不做 gang scheduling、不做拓扑打分；只提供数据。
-- 不是驱动管理器（默认为校验器）。
+- 不是驱动管理器（默认 `host` 只校验；`auto/managed` 才通过特权 installer 容器安装）。
 - 不是多租户平台。配额、隔离、计量不在本工程范围内。

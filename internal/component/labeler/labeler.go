@@ -31,10 +31,9 @@ func (c *Component) Name() string { return "labeler" }
 
 // DependsOn implements component.Component.
 //
-// No dependency: the labeler must be able to say installed=false on a node that
-// never got any PPU support installed. Gating it behind the driver would make a
-// broken driver produce "no labels at all" instead of "this node is not usable",
-// which is strictly less information.
+// No dependency: the labeler is scheduled by the PPU-presence labels, and it
+// must still run when the driver is broken (to report gpu.installed=false on a
+// PPU node whose cards are not usable).
 func (c *Component) DependsOn() []string { return nil }
 
 // Render returns the labeler DaemonSet.
@@ -42,28 +41,48 @@ func (c *Component) Render(ctx context.Context, p *v1alpha1.PPUClusterPolicy) ([
 	args := []string{
 		"--mode=labeler",
 		"--label-prefix=" + component.LabelPrefix(p),
+		"--resource-name=" + resourceName(p),
 		"--facts-path=" + factsPath(p),
+		"--proc-root=/host/proc",
 		"--scan-period=30s",
 	}
 	args = append(args, p.Spec.Labeler.Args...)
+	if p.Spec.DevicePlugin.SDKPath != "" {
+		args = append(args, "--sdk-path="+p.Spec.DevicePlugin.SDKPath)
+	}
+	if p.Spec.DevicePlugin.SDKLibPath != "" {
+		args = append(args, "--sdk-lib-path="+p.Spec.DevicePlugin.SDKLibPath)
+	}
+
+	hostPaths := []component.HostPath{
+		{Path: "/dev", ReadOnly: true},
+		{Path: "/sys", ReadOnly: true},
+		{Path: "/proc/driver/alixpu", MountPath: "/host/proc/driver/alixpu", ReadOnly: true},
+		{Path: "/etc/ppu", ReadOnly: true, Create: true},
+	}
+	// The labeler needs ppu-smi to derive gpu.memory (and health-aware counts).
+	// The SDK is mounted only when configured; without it the labeler still
+	// writes installed/count/product from procfs.
+	if p.Spec.DevicePlugin.SDKPath != "" {
+		hostPaths = append(hostPaths, component.HostPath{Path: p.Spec.DevicePlugin.SDKPath, ReadOnly: true})
+	}
 
 	ds := component.BuildDaemonSet(component.DaemonSetOpts{
-		Name:      "ppu-node-labeler",
-		Namespace: c.Namespace,
-		Image:     component.ResolveImage(c.Image, p.Spec.Labeler.ComponentSpec),
-		Args:      args,
-		Component: "labeler",
+		Name:           "ppu-node-labeler",
+		Namespace:      c.Namespace,
+		Image:          component.ResolveImage(c.Image, p.Spec.Labeler.ComponentSpec),
+		Args:           args,
+		Component:      "labeler",
 		ServiceAccount: component.AgentServiceAccount,
-		// Every node, including tainted ones: the whole point is to write
-		// installed=false where there is no card.
+		// Run only on nodes that carry a PPU. Non-PPU nodes simply have no
+		// gpu.installed label; selectors use gpu.installed=true and do not
+		// need an explicit false.
+		NodeAffinity: component.PPUNodeAffinity(component.LabelPrefix(p)),
+		// Tolerate every taint on PPU nodes (control-plane, dedicated, ...).
 		Tolerations: component.AllTolerations(),
-		HostPaths: []component.HostPath{
-			{Path: "/dev", ReadOnly: true},
-			{Path: "/sys", ReadOnly: true},
-			{Path: "/proc", ReadOnly: true},
-			{Path: "/etc/ppu", ReadOnly: true, Create: true},
-		},
+		HostPaths:   hostPaths,
 	})
+	component.ApplyCommon(ds, p.Spec.Common)
 	return []client.Object{ds}, nil
 }
 
@@ -77,4 +96,11 @@ func factsPath(p *v1alpha1.PPUClusterPolicy) string {
 		return p.Spec.Labeler.FactsPath
 	}
 	return "/etc/ppu/node-facts.json"
+}
+
+func resourceName(p *v1alpha1.PPUClusterPolicy) string {
+	if p.Spec.DevicePlugin.ResourceName != "" {
+		return p.Spec.DevicePlugin.ResourceName
+	}
+	return component.DefaultResourceName
 }

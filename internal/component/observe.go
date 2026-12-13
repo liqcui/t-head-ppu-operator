@@ -13,6 +13,12 @@ import (
 	"github.com/liqcui/t-head-gpu-operator/api/v1alpha1"
 )
 
+// daemonSetReplicaFailure is the DaemonSet condition type set when a pod
+// template fails to be created. apps/v1 exports the Deployment and ReplicaSet
+// equivalents but not this one, so define it locally instead of comparing
+// against a magic string at the call site.
+const daemonSetReplicaFailure appsv1.DaemonSetConditionType = "ReplicaFailure"
+
 // ObserveDaemonSet converts a DaemonSet's live state into a component status.
 //
 // Two rules that naive implementations get wrong:
@@ -58,7 +64,7 @@ func ObserveDaemonSet(ctx context.Context, c client.Client, name, namespace stri
 	st.Message = fmt.Sprintf("%d/%d pods ready", ds.Status.NumberReady, ds.Status.DesiredNumberScheduled)
 
 	for _, c := range ds.Status.Conditions {
-		if c.Type == appsv1.DaemonSetReplicaFailure && c.Status == corev1.ConditionTrue {
+		if c.Type == daemonSetReplicaFailure && c.Status == corev1.ConditionTrue {
 			st.Reason = v1alpha1.ReasonImagePullFailed
 			st.Message = c.Message
 		}

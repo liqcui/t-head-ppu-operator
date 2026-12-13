@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: t-head-gpu-operator-metrics
+  namespace: {{ include "tgo.namespace" . }}
+  labels:
+    {{- include "tgo.labels" . | nindent 4 }}
+    {{- include "tgo.selectorLabels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "tgo.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+      protocol: TCP

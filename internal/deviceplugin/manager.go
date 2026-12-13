@@ -86,7 +86,7 @@ func (m *Manager) reconcile(ctx context.Context, source func(context.Context) ([
 	}
 	m.server.Update(devices)
 
-	if err := m.ensureServer(); err != nil {
+	if err := m.ensureServer(ctx); err != nil {
 		return err
 	}
 	return m.ensureRegistered(ctx)
@@ -96,9 +96,14 @@ func (m *Manager) reconcile(ctx context.Context, source func(context.Context) ([
 //
 // kubelet deletes unknown sockets in its device-plugin directory on startup,
 // so "socket file missing" is the reliable signal that we must listen again.
-func (m *Manager) ensureServer() error {
+func (m *Manager) ensureServer(ctx context.Context) error {
 	if _, err := os.Stat(m.socketPath); err == nil {
-		return nil
+		// A socket file can outlive a crashed process. Probe it; a stale
+		// socket must be replaced or kubelet will keep dialing a dead inode.
+		if err := m.waitForServer(ctx); err == nil {
+			return nil
+		}
+		klog.Warningf("device plugin socket %s exists but is not serving; replacing it", m.socketPath)
 	} else if !os.IsNotExist(err) {
 		return fmt.Errorf("stat socket: %w", err)
 	}

@@ -11,14 +11,14 @@
 一个 `agent` 二进制，`--mode` 选择子系统；默认部署形态是**两张 DaemonSet**：
 
 - `ppu-agent`（PPU 节点，`--mode=all`）：发现 + 设备插件 + 指标 + 拓扑
-- `ppu-labeler`（全节点，`--mode=labeler`）：只打标签
+- `ppu-labeler`（仅 PPU 节点，`--mode=labeler`）：只打标签
 
 ## 理由
 
 1. **同一份发现快照**。device plugin、exporter、labeler 若各自扫一遍 `/dev` 与 `/proc`，三处数字会漂移（尤其在插卡瞬间）。合并后用一次 `Discover()` 结果。
 2. **强制的启动顺序**。preflight 失败 → 不注册设备插件，这在进程内是 `if` 语句；拆成三个 Pod 只能靠标签弱约束。
-3. **离线分发成本**。一个镜像 = 一次传输；scratch 镜像 ~15MB，合并后仍然是 ~15MB。
-4. **为什么 labeler 还是要单独一张 DS**：它必须跑在**全节点**（包括无卡节点，写 `installed=false`）；而设备插件只能跑在有卡节点。这不是拆分，是调度域不同。
+3. **离线分发成本**。一个镜像 = 一次传输；`distroless/cc` 基础镜像约 20MB，合并后仍然很小。
+4. **为什么 labeler 还是要单独一张 DS**：它只跑在 **PPU 节点**；没有 PPU 的节点不运行 labeler，`gpu.installed=true` 选择器仍然精确。
 
 ## 代价
 
@@ -31,4 +31,4 @@
 | 方案 | 原因 |
 |---|---|
 | 三个独立二进制、三张 DS | 发现逻辑三份，数字漂移；离线分发三份 |
-| 一个二进制 + 一张 DS 跑全节点 | 设备插件在无卡节点注册空资源，会污染 `allocatable`，且 kubelet 会对每个节点建 socket |
+| 一个二进制 + 一张 DS 跑所有节点 | 设备插件在无卡节点注册空资源，会污染 `allocatable`，且 kubelet 会对每个节点建 socket |

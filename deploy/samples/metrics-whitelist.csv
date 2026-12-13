@@ -1,0 +1,37 @@
+# Built-in exporter whitelist example.
+#
+# The first CSV column is the Prometheus metric family. '#' starts a comment.
+# Pass this file's host path via spec.metrics.config (e.g.
+# /etc/ppu/metrics-whitelist.csv). Leave spec.metrics.config empty to expose
+# every family.
+DCGM_FI_DEV_COUNT
+DCGM_FI_DEV_FB_TOTAL
+DCGM_FI_DEV_FB_USED
+DCGM_FI_DEV_FB_FREE
+DCGM_FI_DEV_GPU_UTIL
+DCGM_FI_DEV_MEM_COPY_UTIL
+DCGM_FI_DEV_GPU_TEMP
+DCGM_FI_DEV_MEMORY_TEMP
+DCGM_FI_DEV_POWER_USAGE
+DCGM_FI_DEV_SM_CLOCK
+DCGM_FI_DEV_MEM_CLOCK
+DCGM_FI_DEV_APP_SM_CLOCK
+DCGM_FI_DEV_APP_MEM_CLOCK
+DCGM_FI_DEV_VIDEO_CLOCK
+DCGM_FI_DEV_PCIE_LINK_WIDTH
+DCGM_FI_DEV_PCIE_LINK_GEN
+DCGM_FI_DEV_RETIRED_SBE
+DCGM_FI_DEV_RETIRED_DBE
+DCGM_FI_DEV_RETIRED_PENDING
+DCGM_FI_DEV_XID_ERRORS
+DCGM_FI_DEV_ECC_UNCORRECTED
+DCGM_FI_DEV_REMAPPED_FAILURE
+DCGM_FI_DEV_CLOCK_THROTTLE_REASONS
+DCGM_FI_PROF_PCIE_TX_BYTES
+DCGM_FI_PROF_PCIE_RX_BYTES
+allocated_num_devices
+DCGM_CUSTOM_ALLOCATE_MODE
+ppu_devices_free
+ppu_devices_total
+ppu_smi_available
+ppu_exporter_up

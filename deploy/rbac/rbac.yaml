@@ -10,7 +10,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: ppu-operator
-  namespace: ppu-system
+  namespace: thead-operator
   labels:
     app.kubernetes.io/part-of: t-head-gpu-operator
 ---
@@ -18,7 +18,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: ppu-agent
-  namespace: ppu-system
+  namespace: thead-operator
   labels:
     app.kubernetes.io/part-of: t-head-gpu-operator
 ---
@@ -29,12 +29,18 @@ metadata:
   labels:
     app.kubernetes.io/part-of: t-head-gpu-operator
 rules:
-  - apiGroups: ["ppu.example.com"]
+  - apiGroups: ["ppu.alibabacloud.com"]
     resources: ["ppuclusterpolicies"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-  - apiGroups: ["ppu.example.com"]
-    resources: ["ppuclusterpolicies/status"]
+  - apiGroups: ["ppu.alibabacloud.com"]
+    resources: ["ppuclusterpolicies/status", "ppuclusterpolicies/finalizers"]
     verbs: ["get", "update", "patch"]
+  # Leader election. controller-runtime acquires a Lease in
+  # coordination.k8s.io; without this the manager crash-loops when
+  # --leader-elect=true (the default in deploy/manager).
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   - apiGroups: ["apps"]
     resources: ["daemonsets"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
@@ -54,7 +60,8 @@ rules:
     resources: ["nodefeaturerules"]
     verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
   # Needed for the duplicate-resource-owner guard: it lists DaemonSets across
-  # namespaces to find an ACK plugin that reports the same resource.
+  # namespaces to find an ACK plugin that reports the same resource. Kept as a
+  # single rule; the previous duplicate rule was harmless but confusing.
   - apiGroups: ["apps"]
     resources: ["daemonsets"]
     verbs: ["list"]
@@ -72,11 +79,11 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: ppu-operator
-    namespace: ppu-system
+    namespace: thead-operator
 ---
 # The agent only patches its own Node. Kubernetes cannot restrict `nodes patch`
 # to a single object, so this role is cluster-wide by necessity; the code limits
-# itself to the ppu.example.com/ label prefix and uses merge patches so it cannot
+# itself to the ppu.alibabacloud.com/ label prefix and uses merge patches so it cannot
 # clobber keys written by others.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -91,6 +98,10 @@ rules:
   - apiGroups: [""]
     resources: ["nodes/status"]
     verbs: ["get", "patch", "update"]
+  # The labeler sums Pod PPU limits to publish gpu.allocated/gpu.free.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
   - apiGroups: [""]
     resources: ["events"]
     verbs: ["create", "patch"]
@@ -108,4 +119,4 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: ppu-agent
-    namespace: ppu-system
+    namespace: thead-operator

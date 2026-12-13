@@ -2,6 +2,7 @@ package controller
 
 import (
 	"context"
+	"reflect"
 	"strconv"
 	"time"
 
@@ -13,10 +14,16 @@ import (
 	"k8s.io/client-go/tools/record"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 
 	"github.com/liqcui/t-head-gpu-operator/api/v1alpha1"
 	"github.com/liqcui/t-head-gpu-operator/internal/component"
 )
+
+// Finalizer guarantees that deleting a policy removes the DaemonSets, Jobs and
+// Services it owns. Without it the objects outlive the policy and keep
+// advertising PPU capacity after the operator is uninstalled.
+const Finalizer = "ppu.alibabacloud.com/finalizer"
 
 // Phases of the aggregate status. Kept as plain strings to match the CRD's
 // printcolumn and to stay readable in `kubectl get`.
@@ -34,8 +41,8 @@ const RequeuePeriod = 30 * time.Second
 
 // PolicyReconciler reconciles PPUClusterPolicy.
 //
-// +kubebuilder:rbac:groups=ppu.example.com,resources=ppuclusterpolicies,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=ppu.example.com,resources=ppuclusterpolicies/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=ppu.alibabacloud.com,resources=ppuclusterpolicies,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=ppu.alibabacloud.com,resources=ppuclusterpolicies/status,verbs=get;update;patch
 // +kubebuilder:rbac:groups=apps,resources=daemonsets,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups=batch,resources=jobs,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=services;configmaps,verbs=get;list;watch;create;update;patch;delete
@@ -80,11 +87,57 @@ func (r *PolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 	namespace := component.TargetNamespace(policy, r.Namespace)
 	comps := r.buildComponents(namespace)
 
+	// Deletion path: remove every owned object before releasing the finalizer.
+	if !policy.DeletionTimestamp.IsZero() {
+		var firstErr error
+		for _, comp := range comps {
+			objs, err := comp.Render(ctx, policy)
+			if err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+				continue
+			}
+			if err := component.Cleanup(ctx, r.Client, objs); err != nil && firstErr == nil {
+				firstErr = err
+			}
+		}
+		if firstErr != nil {
+			return ctrl.Result{}, firstErr
+		}
+		controllerutil.RemoveFinalizer(policy, Finalizer)
+		if err := r.Update(ctx, policy); err != nil {
+			return ctrl.Result{}, err
+		}
+		log.Info("policy deleted; owned objects removed")
+		return ctrl.Result{}, nil
+	}
+
+	if !controllerutil.ContainsFinalizer(policy, Finalizer) {
+		controllerutil.AddFinalizer(policy, Finalizer)
+		if err := r.Update(ctx, policy); err != nil {
+			return ctrl.Result{}, err
+		}
+		return ctrl.Result{Requeue: true}, nil
+	}
+
+	oldStatus := policy.Status.DeepCopy()
+	prevByName := make(map[string]v1alpha1.ComponentStatus, len(oldStatus.Components))
+	for _, st := range oldStatus.Components {
+		prevByName[st.Name] = st
+	}
+
 	statuses := make(map[string]v1alpha1.ComponentStatus, len(comps))
 	ordered := make([]v1alpha1.ComponentStatus, 0, len(comps))
 
 	for _, comp := range comps {
 		st := r.applyComponent(ctx, policy, comp, statuses)
+		// Preserve UpdatedAt when nothing else changed; otherwise every
+		// reconcile would look like a status transition and defeat the
+		// DeepEqual below.
+		if prev, ok := prevByName[comp.Name()]; ok && sameComponent(prev, st) {
+			st.UpdatedAt = prev.UpdatedAt
+		}
 		statuses[comp.Name()] = st
 		ordered = append(ordered, st)
 		if st.State == v1alpha1.StateError {
@@ -97,20 +150,20 @@ func (r *PolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 		log.Error(err, "summarizing nodes")
 	}
 
-	prevPhase := policy.Status.Phase
+	prevPhase := oldStatus.Phase
 	phase, reason, message := aggregate(ordered)
 
-	policy.Status.ObservedGeneration = policy.Generation
-	policy.Status.Phase = phase
-	policy.Status.Components = ordered
-	policy.Status.Nodes = nodes
-	policy.Status.LastReconcileTime = metav1.Now()
+	newStatus := *oldStatus.DeepCopy()
+	newStatus.ObservedGeneration = policy.Generation
+	newStatus.Phase = phase
+	newStatus.Components = ordered
+	newStatus.Nodes = nodes
 
 	condStatus := metav1.ConditionFalse
 	if phase == PhaseReady {
 		condStatus = metav1.ConditionTrue
 	}
-	meta.SetStatusCondition(&policy.Status.Conditions, metav1.Condition{
+	meta.SetStatusCondition(&newStatus.Conditions, metav1.Condition{
 		Type:               "Ready",
 		Status:             condStatus,
 		Reason:             reason,
@@ -118,6 +171,12 @@ func (r *PolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 		ObservedGeneration: policy.Generation,
 	})
 
+	if reflect.DeepEqual(*oldStatus, newStatus) {
+		return ctrl.Result{RequeueAfter: RequeuePeriod}, nil
+	}
+
+	newStatus.LastReconcileTime = metav1.Now()
+	policy.Status = newStatus
 	if err := r.Status().Update(ctx, policy); err != nil {
 		// A conflict means another writer updated status; requeue will retry
 		// with fresh data, which is cheaper and safer than a retry loop here.
@@ -140,6 +199,13 @@ func (r *PolicyReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctr
 	return ctrl.Result{RequeueAfter: RequeuePeriod}, nil
 }
 
+// sameComponent compares everything except the observation timestamp.
+func sameComponent(a, b v1alpha1.ComponentStatus) bool {
+	a.UpdatedAt = metav1.Time{}
+	b.UpdatedAt = metav1.Time{}
+	return reflect.DeepEqual(a, b)
+}
+
 // aggregate applies the phase precedence documented in 0004:
 // Error > NotReady > Ready, with Pending when nothing has been observed yet.
 func aggregate(statuses []v1alpha1.ComponentStatus) (phase, reason, message string) {
@@ -151,7 +217,7 @@ func aggregate(statuses []v1alpha1.ComponentStatus) (phase, reason, message stri
 	for _, st := range statuses {
 		switch st.State {
 		case v1alpha1.StateError:
-			return PhaseError, st.Name + "Error", st.Name + ": " + st.Message
+			return PhaseError, v1alpha1.ReasonComponentError, st.Name + ": " + st.Message
 		case v1alpha1.StateReady, v1alpha1.StateDisabled, v1alpha1.StateIgnored:
 			// counted below
 		default:

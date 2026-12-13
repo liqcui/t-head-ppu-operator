@@ -21,10 +21,10 @@ import (
 
 // Check is one rule outcome.
 type Check struct {
-	Name    string `json:"name"`
-	OK      bool   `json:"ok"`
-	Detail  string `json:"detail,omitempty"`
-	Blocking bool  `json:"blocking"`
+	Name     string `json:"name"`
+	OK       bool   `json:"ok"`
+	Detail   string `json:"detail,omitempty"`
+	Blocking bool   `json:"blocking"`
 }
 
 // Report is the full result. Preflight fails if any Blocking check failed.
@@ -60,9 +60,15 @@ func (r Report) FirstFailure() string {
 func MissingModules(inv *ppu.Inventory) []string {
 	out := make([]string, 0, 3)
 	for _, m := range []string{ppu.ModulePCI, ppu.ModuleXPU, ppu.ModulePeerMem} {
+		// Presence is authoritative. A loaded module without a version
+		// attribute is not missing; older KMD builds omit it.
+		if present, ok := inv.ModulesPresent[m]; ok {
+			if !present {
+				out = append(out, m)
+			}
+			continue
+		}
 		if strings.TrimSpace(inv.Modules[m]) == "" {
-			// An empty version may mean "loaded but no version attribute"; the
-			// caller distinguishes via the warning produced by discovery.
 			out = append(out, m)
 		}
 	}

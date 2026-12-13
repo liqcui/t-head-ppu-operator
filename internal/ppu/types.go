@@ -20,13 +20,17 @@ import (
 const (
 	PCIVendorID = "0x1ded"
 	PCIClass    = "0x0302"
+	// PCIDeviceID is the Zhenwu PPU PCI device ID observed on M890P
+	// (lspci: 1ded:6005). It is used as a fallback for early-boot SKUs that
+	// report a generic PCI class before the driver binds.
+	PCIDeviceID = "0x6005"
 
 	// DefaultResourceName matches the ACK plugin and the official
 	// t-head/ppu-scheduler-action so that existing manifests keep working.
 	DefaultResourceName = "alibabacloud.com/ppu"
 
 	// DefaultLabelPrefix is used for node facts written by the labeler.
-	DefaultLabelPrefix = "ppu.example.com/"
+	DefaultLabelPrefix = "ppu.alibabacloud.com/"
 
 	// DefaultFactsPath is populated by the provisioning image, never by the
 	// operator. Missing file is normal.
@@ -83,16 +87,44 @@ type Device struct {
 	NUMA int `json:"numa"`
 	// Model is the board product name as reported by the driver, if known.
 	Model string `json:"model,omitempty"`
+	// Architecture is the product architecture (ppu-smi: "Beethoven").
+	Architecture string `json:"architecture,omitempty"`
+	// Serial is the board serial number, when the SDK exposes it.
+	Serial string `json:"serial,omitempty"`
+	// Firmware is the PPU firmware version, when known.
+	Firmware string `json:"firmware,omitempty"`
 	// MemoryMiB is the total framebuffer size when known, 0 otherwise.
 	MemoryMiB int `json:"memoryMiB,omitempty"`
-	// MemoryUsedMiB, UtilizationPct, TemperatureC and ECCUncorrected are only
-	// populated when ppu-smi enrichment is enabled. Zero means "not measured",
-	// which is why the exporter carries an explicit smi_available flag instead
-	// of treating zero as a real reading.
-	MemoryUsedMiB  int `json:"memoryUsedMiB,omitempty"`
-	UtilizationPct int `json:"utilizationPct,omitempty"`
-	TemperatureC   int `json:"temperatureC,omitempty"`
-	ECCUncorrected int `json:"eccUncorrected,omitempty"`
+	// MemoryUsedMiB, MemoryFreeMiB, UtilizationPct, UtilizationMemoryPct,
+	// TemperatureC, MemoryTemperatureC, PowerW, SMClockMHz and MemClockMHz are
+	// only populated when ppu-smi enrichment is enabled. Zero means "not
+	// measured", which is why the exporter carries an explicit smi_available
+	// flag instead of treating zero as a real reading.
+	MemoryUsedMiB        int     `json:"memoryUsedMiB,omitempty"`
+	MemoryFreeMiB        int     `json:"memoryFreeMiB,omitempty"`
+	UtilizationPct       int     `json:"utilizationPct,omitempty"`
+	UtilizationMemoryPct int     `json:"utilizationMemoryPct,omitempty"`
+	TemperatureC         int     `json:"temperatureC,omitempty"`
+	MemoryTemperatureC   int     `json:"memoryTemperatureC,omitempty"`
+	PowerW               float64 `json:"powerW,omitempty"`
+	SMClockMHz           int     `json:"smClockMHz,omitempty"`
+	MemClockMHz          int     `json:"memClockMHz,omitempty"`
+	AppSMClockMHz        int     `json:"appSmClockMHz,omitempty"`
+	AppMemClockMHz       int     `json:"appMemClockMHz,omitempty"`
+	VideoClockMHz        int     `json:"videoClockMHz,omitempty"`
+	PCIeLinkWidth        int     `json:"pcieLinkWidth,omitempty"`
+	PCIeLinkGen          int     `json:"pcieLinkGen,omitempty"`
+	PCIeTxKBps           float64 `json:"pcieTxKBps,omitempty"`
+	PCIeRxKBps           float64 `json:"pcieRxKBps,omitempty"`
+	ClockThrottleReasons int     `json:"clockThrottleReasons,omitempty"`
+	RetiredSBE           int     `json:"retiredSBE,omitempty"`
+	RetiredDBE           int     `json:"retiredDBE,omitempty"`
+	ECCUncorrected       int     `json:"eccUncorrected,omitempty"`
+	RetiredPagesPending  bool    `json:"retiredPagesPending,omitempty"`
+	RemappedRowsFailure  bool    `json:"remappedRowsFailure,omitempty"`
+	XIDReset             int     `json:"xidReset,omitempty"`
+	XIDReboot            int     `json:"xidReboot,omitempty"`
+	XIDPowerCycle        int     `json:"xidPowerCycle,omitempty"`
 
 	Health       Health `json:"health"`
 	HealthDetail string `json:"healthDetail,omitempty"`
@@ -127,13 +159,17 @@ type PCIDevice struct {
 // same snapshot. That is the whole reason the node agent is a single process:
 // four independent scans drift apart the moment a card is hot-plugged.
 type Inventory struct {
-	Devices       []Device    `json:"devices"`
-	PCIDevices    []PCIDevice `json:"pciDevices"`
-	DriverVersion string      `json:"driverVersion,omitempty"`
+	Devices       []Device          `json:"devices"`
+	PCIDevices    []PCIDevice       `json:"pciDevices"`
+	DriverVersion string            `json:"driverVersion,omitempty"`
 	Modules       map[string]string `json:"modules,omitempty"`
-	SMIAvailable  bool        `json:"smiAvailable"`
-	Warnings      []string    `json:"warnings,omitempty"`
-	ScannedAt     time.Time   `json:"scannedAt"`
+	// ModulesPresent distinguishes "module absent" from "module loaded but it
+	// has no version attribute". The latter is common for older KMD builds and
+	// must not be treated as a missing module.
+	ModulesPresent map[string]bool `json:"modulesPresent,omitempty"`
+	SMIAvailable   bool            `json:"smiAvailable"`
+	Warnings       []string        `json:"warnings,omitempty"`
+	ScannedAt      time.Time       `json:"scannedAt"`
 }
 
 // Allocatable returns the devices that may be reported to kubelet.

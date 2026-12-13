@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 	"github.com/liqcui/t-head-gpu-operator/internal/deviceplugin"
 	"github.com/liqcui/t-head-gpu-operator/internal/exporter"
 	"github.com/liqcui/t-head-gpu-operator/internal/labeler"
+	"github.com/liqcui/t-head-gpu-operator/internal/nodealloc"
 	"github.com/liqcui/t-head-gpu-operator/internal/ppu"
 	"github.com/liqcui/t-head-gpu-operator/internal/topology"
 	"github.com/liqcui/t-head-gpu-operator/internal/validator"
@@ -39,6 +41,17 @@ const (
 	ModeValidator    Mode = "validator"
 )
 
+// snapshotTTL deduplicates discovery across subsystems. Every subsystem runs on
+// its own ticker; without this an all-in-one agent would scan sysfs/procfs
+// three times per period and could report three slightly different inventories
+// during a hot-plug. Two seconds is short enough that a card appearing or
+// disappearing is still visible by the next 5s loop.
+const snapshotTTL = 2 * time.Second
+
+// conditionInterval throttles node condition patches. A condition is a
+// heartbeat, but 5s writes per node are pure API churn.
+const conditionInterval = 30 * time.Second
+
 // Config is the fully resolved runtime configuration. Every field has a
 // command-line flag; the DaemonSet renders those flags from PPUClusterPolicy.
 type Config struct {
@@ -53,12 +66,14 @@ type Config struct {
 	ProcRoot        string
 
 	SMIPath          string
+	SDKLibPath       string
 	FactsPath        string
 	MinDriverVersion string
 	AllocateEnv      []string
 
-	MetricsAddr string
-	ScanPeriod  time.Duration
+	MetricsAddr   string
+	MetricsConfig string
+	ScanPeriod    time.Duration
 }
 
 // DefaultConfig returns production defaults matching the upstream plugin.
@@ -85,6 +100,25 @@ type Agent struct {
 	subsystemErrors map[string]string
 
 	exp *exporter.Exporter
+
+	// kube is created lazily so that device-plugin-only mode can run without
+	// a service account. It is safe to share a clientset across goroutines.
+	kubeOnce sync.Once
+	kube     kubernetes.Interface
+	kubeErr  error
+
+	// snapshot holds the most recent discovery result. All subsystems read
+	// through snapshot() so they see the same inventory.
+	snapMu  sync.Mutex
+	snap    *ppu.Inventory
+	snapErr error
+	snapAt  time.Time
+
+	// condition state deduplicates node condition patches.
+	condMu     sync.Mutex
+	condReady  bool
+	condReason string
+	condAt     time.Time
 }
 
 // New builds an agent. It does not touch the cluster until Run.
@@ -106,11 +140,16 @@ func (a *Agent) Run(ctx context.Context) error {
 		node, _ = os.Hostname()
 	}
 	a.cfg.NodeName = node
+	a.cfg.SMIPath = resolveSMIPath(a.cfg.SMIPath)
+	a.exp.SetNodeName(node)
+	if err := a.exp.SetWhitelist(a.cfg.MetricsConfig); err != nil {
+		klog.Warningf("metrics whitelist %q: %v", a.cfg.MetricsConfig, err)
+	}
 
-	kube, err := inClusterClient()
+	kube, err := a.kubeClient()
 	if err != nil {
-		// The device plugin alone does not need a client. Only the labeler,
-		// driver watchdog, condition writer and topology need it.
+		// The device plugin and exporter alone do not need a client. Only the
+		// labeler, driver watchdog, condition writer and topology need it.
 		if a.modeNeedsKube() {
 			return fmt.Errorf("agent: %w", err)
 		}
@@ -148,20 +187,50 @@ func (a *Agent) modeNeedsKube() bool {
 	return true
 }
 
-// discover is the single discovery entry point. Every subsystem calls it; the
-// probe results are intentionally not cached between subsystems because a
-// snapshot older than the current loop iteration would let labels and
-// allocatable counts disagree.
+// kubeClient creates the shared clientset once. Previously every condition
+// patch built a fresh clientset, which churned connections and allocated a new
+// REST client on every 5s tick.
+func (a *Agent) kubeClient() (kubernetes.Interface, error) {
+	a.kubeOnce.Do(func() {
+		var cfg *rest.Config
+		cfg, a.kubeErr = rest.InClusterConfig()
+		if a.kubeErr != nil {
+			a.kubeErr = fmt.Errorf("in-cluster config: %w", a.kubeErr)
+			return
+		}
+		a.kube, a.kubeErr = kubernetes.NewForConfig(cfg)
+	})
+	return a.kube, a.kubeErr
+}
+
+// discover is the single discovery entry point. Every subsystem reads through
+// snapshot(), which coalesces concurrent scans onto one result.
 func (a *Agent) discover(ctx context.Context) (*ppu.Inventory, error) {
 	opts := ppu.Options{
-		ProcRoot:   a.cfg.ProcRoot,
-		SysRoot:    a.cfg.SysRoot,
-		DevRoot:    a.cfg.DevRoot,
-		SMIPath:    a.cfg.SMIPath,
-		FactsPath:  a.cfg.FactsPath,
-		SMITimeout: 5 * time.Second,
+		ProcRoot:      a.cfg.ProcRoot,
+		SysRoot:       a.cfg.SysRoot,
+		DevRoot:       a.cfg.DevRoot,
+		SMIPath:       a.cfg.SMIPath,
+		LDLibraryPath: a.cfg.SDKLibPath,
+		FactsPath:     a.cfg.FactsPath,
+		SMITimeout:    5 * time.Second,
 	}
 	return ppu.Discover(ctx, opts)
+}
+
+// snapshot returns the most recent inventory, scanning at most once per
+// snapshotTTL. The mutex is held across the scan so concurrent callers share
+// one result instead of racing three filesystem walks.
+func (a *Agent) snapshot(ctx context.Context) (*ppu.Inventory, error) {
+	a.snapMu.Lock()
+	defer a.snapMu.Unlock()
+
+	if a.snap != nil && time.Since(a.snapAt) < snapshotTTL {
+		return a.snap, a.snapErr
+	}
+	inv, err := a.discover(ctx)
+	a.snap, a.snapErr, a.snapAt = inv, err, time.Now()
+	return inv, err
 }
 
 // runDevicePlugin is the critical path: gate on preflight, then register.
@@ -176,7 +245,7 @@ func (a *Agent) runDevicePlugin(ctx context.Context) error {
 	// The source function re-runs preflight on every poll. If the driver breaks
 	// at runtime, the advertised list becomes empty instead of staying stale.
 	source := func(ctx context.Context) ([]ppu.Device, error) {
-		inv, err := a.discover(ctx)
+		inv, err := a.snapshot(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -201,14 +270,15 @@ func (a *Agent) runLabeler(ctx context.Context, kube kubernetes.Interface) error
 		return fmt.Errorf("labeler requires a Kubernetes client")
 	}
 	p := &labeler.Patcher{
-		Client:    kube,
-		NodeName:  a.cfg.NodeName,
-		Prefix:    a.cfg.LabelPrefix,
-		FactsPath: a.cfg.FactsPath,
+		Client:       kube,
+		NodeName:     a.cfg.NodeName,
+		Prefix:       a.cfg.LabelPrefix,
+		FactsPath:    a.cfg.FactsPath,
+		ResourceName: a.cfg.ResourceName,
 	}
 
 	return a.periodic(ctx, "labeler", func(ctx context.Context) error {
-		inv, err := a.discover(ctx)
+		inv, err := a.snapshot(ctx)
 		if err != nil {
 			return err
 		}
@@ -224,7 +294,7 @@ func (a *Agent) runDriver(ctx context.Context, kube kubernetes.Interface) error 
 	}
 
 	return a.periodic(ctx, "driver", func(ctx context.Context) error {
-		inv, err := a.discover(ctx)
+		inv, err := a.snapshot(ctx)
 		if err != nil {
 			return err
 		}
@@ -254,12 +324,25 @@ func (a *Agent) runExporterOnly(ctx context.Context) error {
 	go a.serveMetrics(ctx)
 
 	return a.periodic(ctx, "exporter", func(ctx context.Context) error {
-		inv, err := a.discover(ctx)
+		inv, err := a.snapshot(ctx)
 		if err != nil {
 			a.exp.Set(nil, a.errorsSnapshot(), err)
 			return err
 		}
+		allocated, free := 0, len(inv.Allocatable())
+		if kube, err := a.kubeClient(); err == nil && kube != nil {
+			if n, err := nodealloc.AllocatedPPUs(ctx, kube, a.cfg.NodeName, a.cfg.ResourceName); err == nil {
+				allocated = n
+				free = len(inv.Allocatable()) - n
+				if free < 0 {
+					free = 0
+				}
+			} else {
+				klog.V(4).Infof("count allocated PPUs: %v", err)
+			}
+		}
 		a.exp.Set(inv, a.errorsSnapshot(), nil)
+		a.exp.SetAllocation(allocated, free)
 		return nil
 	})
 }
@@ -269,7 +352,7 @@ func (a *Agent) runTopology(ctx context.Context, kube kubernetes.Interface) erro
 		return fmt.Errorf("topology requires a Kubernetes client")
 	}
 	return a.periodic(ctx, "topology", func(ctx context.Context) error {
-		inv, err := a.discover(ctx)
+		inv, err := a.snapshot(ctx)
 		if err != nil {
 			return err
 		}
@@ -288,16 +371,36 @@ func (a *Agent) runAll(ctx context.Context, kube kubernetes.Interface) error {
 	defer cancel()
 
 	var wg sync.WaitGroup
+	// Sized for the three subsystem goroutines; a panic in one sends exactly
+	// one error, and the first error cancels the rest.
 	errCh := make(chan error, 3)
 
 	start := func(name string, fn func(context.Context) error) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			defer a.recoverSubsystem(name)
+			defer func() {
+				if r := recover(); r != nil {
+					err := fmt.Errorf("%s: panic: %v", name, r)
+					a.setSubsystemError(name, err.Error())
+					klog.Errorf("%v", err)
+					select {
+					case errCh <- err:
+					default:
+					}
+					cancel()
+				}
+			}()
 			if err := fn(ctx); err != nil && ctx.Err() == nil {
 				a.setSubsystemError(name, err.Error())
-				errCh <- fmt.Errorf("%s: %w", name, err)
+				select {
+				case errCh <- fmt.Errorf("%s: %w", name, err):
+				default:
+				}
+				// A subsystem failure is not safe to ignore: the device
+				// plugin may be serving a stale inventory. Cancel the group
+				// so the pod restarts and re-runs preflight from scratch.
+				cancel()
 			}
 		}()
 	}
@@ -310,20 +413,21 @@ func (a *Agent) runAll(ctx context.Context, kube kubernetes.Interface) error {
 		klog.Warning("skipping topology: no Kubernetes client")
 	}
 
-	go a.serveMetrics(ctx)
-
 	wg.Wait()
 	close(errCh)
+	var first error
 	for err := range errCh {
-		return err
+		if first == nil {
+			first = err
+		}
 	}
-	return nil
+	return first
 }
 
 // runValidator executes the pre-flight rules and exits. Used as the post-deploy
 // Job's entrypoint and by `ppu-doctor` style manual runs.
 func (a *Agent) runValidator(ctx context.Context) error {
-	inv, err := a.discover(ctx)
+	inv, err := a.snapshot(ctx)
 	if err != nil {
 		return err
 	}
@@ -393,13 +497,24 @@ func (a *Agent) serveMetrics(ctx context.Context) {
 	}
 }
 
+// patchCondition publishes PPUReady, throttled to conditionInterval. The
+// device plugin mode may run without a client (kubelet-only smoke tests), so
+// conditions are best-effort.
 func (a *Agent) patchCondition(ctx context.Context, ready bool, reason, message string) {
-	// The device plugin mode may run without a client (kubelet-only smoke
-	// tests). Conditions are best-effort.
-	kube, err := inClusterClient()
-	if err != nil {
+	kube, err := a.kubeClient()
+	if err != nil || kube == nil {
 		return
 	}
+
+	a.condMu.Lock()
+	if !a.condAt.IsZero() && a.condReady == ready && a.condReason == reason &&
+		time.Since(a.condAt) < conditionInterval {
+		a.condMu.Unlock()
+		return
+	}
+	a.condReady, a.condReason, a.condAt = ready, reason, time.Now()
+	a.condMu.Unlock()
+
 	if err := labeler.PatchCondition(ctx, kube, a.cfg.NodeName, ready, reason, message); err != nil {
 		klog.V(4).Infof("patch condition: %v", err)
 	}
@@ -427,23 +542,6 @@ func (a *Agent) errorsSnapshot() map[string]string {
 	return out
 }
 
-// recoverSubsystem converts a panic into a recorded error. Without this one
-// bad device would take down the exporter and the device plugin together.
-func (a *Agent) recoverSubsystem(name string) {
-	if r := recover(); r != nil {
-		a.setSubsystemError(name, fmt.Sprintf("panic: %v", r))
-		klog.Errorf("subsystem %s panicked: %v", name, r)
-	}
-}
-
-func inClusterClient() (kubernetes.Interface, error) {
-	cfg, err := rest.InClusterConfig()
-	if err != nil {
-		return nil, fmt.Errorf("in-cluster config: %w", err)
-	}
-	return kubernetes.NewForConfig(cfg)
-}
-
 func join(ss []string) string {
 	out := ""
 	for i, s := range ss {
@@ -453,4 +551,39 @@ func join(ss []string) string {
 		out += s
 	}
 	return out
+}
+
+// resolveSMIPath accepts an SDK root (/opt/PPU_SDK), the ppu-smi tool
+// directory, or the ppu-smi binary itself. The real M890P SDK ships the
+// binary at /opt/PPU_SDK/ppu-smi/bin/ppu-smi, while the upstream plugin
+// expects /usr/local/PPU_SDK/bin/ppu-smi; both layouts are searched. An empty
+// value disables SDK enrichment.
+func resolveSMIPath(p string) string {
+	p = filepath.Clean(p)
+	if p == "." || p == "" {
+		return ""
+	}
+	// A file is the binary itself.
+	if fi, err := os.Stat(p); err == nil && !fi.IsDir() {
+		return p
+	}
+	candidates := []string{
+		filepath.Join(p, "bin", "ppu-smi"),
+		filepath.Join(p, "ppu-smi", "bin", "ppu-smi"),
+		filepath.Join(p, "ppu-smi"),
+	}
+	for _, c := range candidates {
+		if fi, err := os.Stat(c); err == nil && !fi.IsDir() {
+			return c
+		}
+	}
+	// A path that does not exist is almost always a host path mounted at the
+	// same location; do not silently drop it. If it is already the binary
+	// name, use it as-is.
+	if filepath.Base(p) == "ppu-smi" {
+		return p
+	}
+	// Return the most likely path so QuerySMI logs a clear "ppu-smi
+	// unavailable" warning instead of silently disabling metrics.
+	return filepath.Join(p, "bin", "ppu-smi")
 }

@@ -5,7 +5,7 @@ import "fmt"
 
 var (
 	// Version is the semantic version of the operator.
-	Version = "v0.1.0"
+	Version = "v0.1.9"
 	// Commit is the git SHA the binary was built from.
 	Commit = "unknown"
 	// BuildDate is the build timestamp.

@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: t-head-gpu-operator
+  namespace: {{ include "tgo.namespace" . }}
+  labels:
+    {{- include "tgo.labels" . | nindent 4 }}
+    {{- include "tgo.selectorLabels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "tgo.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tgo.labels" . | nindent 8 }}
+        {{- include "tgo.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: ppu-operator
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: manager
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - --leader-elect={{ .Values.leaderElect }}
+            - --metrics-addr=:{{ .Values.metrics.port }}
+            - --health-probe-addr=:{{ .Values.metrics.probePort }}
+            - --namespace={{ include "tgo.namespace" . }}
+            - --agent-image={{ .Values.agent.repository }}:{{ .Values.agent.tag }}
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.metrics.probePort }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ .Values.metrics.probePort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      priorityClassName: system-cluster-critical
+      tolerations:
+        - operator: Exists

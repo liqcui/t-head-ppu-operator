@@ -50,9 +50,9 @@ func ReadProc(procRoot string) ([]ProcEntry, error) {
 			val := strings.TrimSpace(kv[1])
 
 			switch key {
-			case "uuid":
+			case "uuid", "ppu uuid":
 				pe.UUID = val
-			case "pci bus id", "pci bdf", "bus id", "bdf":
+			case "pci bus id", "pci bdf", "bus id", "bdf", "bus location":
 				pe.BDF = normalizeBDF(val)
 			case "device major":
 				if n, err := strconv.Atoi(firstField(val)); err == nil {
@@ -98,9 +98,34 @@ func looksLikeBDF(s string) bool {
 
 func normalizeBDF(s string) string {
 	s = strings.ToLower(strings.TrimSpace(s))
-	// Strip a trailing domain if the driver reports 3b:00.0 only.
-	if len(s) > 0 && strings.Count(s, ":") == 1 {
-		s = "0000:" + s
+	parts := strings.Split(s, ":")
+	// Accept "3b:00.0" (no domain) and "00000000:ed:00.0" (32-bit domain as
+	// printed by ppu-smi). sysfs uses a 4-hex domain, so normalize to that.
+	if len(parts) == 2 {
+		parts = append([]string{"0000"}, parts...)
 	}
-	return s
+	if len(parts) != 3 {
+		return s
+	}
+	domain := strings.TrimLeft(parts[0], "0")
+	if domain == "" {
+		domain = "0"
+	}
+	if len(domain) > 4 {
+		domain = domain[len(domain)-4:]
+	}
+	parts[0] = strings.Repeat("0", 4-len(domain)) + domain
+	// bus and device are fixed-width in the canonical form.
+	if len(parts[1]) == 1 {
+		parts[1] = "0" + parts[1]
+	}
+	// device.function: pad the device part, keep the function.
+	df := strings.SplitN(parts[2], ".", 2)
+	if len(df) == 2 {
+		if len(df[0]) == 1 {
+			df[0] = "0" + df[0]
+		}
+		parts[2] = df[0] + "." + df[1]
+	}
+	return strings.Join(parts, ":")
 }
