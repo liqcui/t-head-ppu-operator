@@ -179,8 +179,15 @@ type DevicePluginSpec struct {
 	SDKLibPath string `json:"sdkLibPath,omitempty"`
 }
 
-// LabelerSpec configures node labelling. The labeler runs on every node,
-// including nodes without PPU, so that gpu.installed=false is always written.
+// LabelerSpec configures node labelling.
+//
+// The labeler runs only on nodes that carry a PPU (it is scheduled by
+// PPUNodeAffinity, not by a plain "everywhere" DaemonSet). Nodes without a PPU
+// therefore have no gpu.installed label at all, and selectors use
+// gpu.installed=true rather than testing for an explicit false.
+//
+// gpu.installed=false is still written on PPU nodes whose driver is broken:
+// that is what distinguishes "has cards but unusable" from "no cards".
 type LabelerSpec struct {
 	ComponentSpec `json:",inline"`
 

@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU Operator 与 Device Plugin 工作原理</title>
+<style>
+  :root {
+    --bg: #fbfbfa;
+    --panel: #ffffff;
+    --panel-2: #f4f4f1;
+    --panel-3: #edede8;
+    --fg: #1b1b19;
+    --fg-dim: #5f5f5a;
+    --fg-faint: #8b8b84;
+    --line: #e1e1db;
+    --line-strong: #b5b5ad;
+    --accent: #2f6bd8;
+    --accent-soft: #e9f0fc;
+    --ok: #0d7a58;
+    --ok-soft: #e4f4ee;
+    --warn: #a95c14;
+    --warn-soft: #fcefe1;
+    --purple: #6b4fbb;
+    --purple-soft: #efeafa;
+    --code-bg: #f2f2ee;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -16px rgba(0,0,0,.18);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15151a;
+      --panel: #1c1c22;
+      --panel-2: #23232a;
+      --panel-3: #2b2b33;
+      --fg: #e9e9e4;
+      --fg-dim: #a6a69e;
+      --fg-faint: #787870;
+      --line: #2e2e37;
+      --line-strong: #4b4b57;
+      --accent: #7ba4f8;
+      --accent-soft: #1d2a41;
+      --ok: #5ed0a8;
+      --ok-soft: #142a20;
+      --warn: #e2a468;
+      --warn-soft: #2f2418;
+      --purple: #ab8ffb;
+      --purple-soft: #241d39;
+      --code-bg: #22222a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
+                 sans-serif;
+    font-size: 15.5px;
+    line-height: 1.78;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  #toc {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 252px;
+    padding: 28px 18px 40px 26px;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  #toc .toc-title {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin-bottom: 14px;
+  }
+  #toc a {
+    display: block;
+    color: var(--fg-dim);
+    text-decoration: none;
+    padding: 5px 10px;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+  }
+  #toc a:hover { color: var(--fg); background: var(--panel-2); }
+  #toc a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  #toc a.sub { padding-left: 24px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main {
+    margin-left: 252px;
+    padding: 56px 48px 120px;
+    max-width: 1000px;
+  }
+
+  header.doc-head { margin-bottom: 44px; }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 34px;
+    line-height: 1.28;
+    margin: 0 0 16px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+  .lede {
+    font-size: 17px;
+    color: var(--fg-dim);
+    margin: 0 0 22px;
+    max-width: 46em;
+  }
+  .meta {
+    font-size: 13px;
+    color: var(--fg-faint);
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+
+  h2 {
+    font-size: 24px;
+    margin: 64px 0 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    letter-spacing: -.005em;
+    font-weight: 700;
+  }
+  h2 .num {
+    color: var(--fg-faint);
+    font-weight: 500;
+    margin-right: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    font-size: 17.5px;
+    margin: 34px 0 8px;
+    font-weight: 650;
+  }
+  h4 {
+    font-size: 15px;
+    margin: 24px 0 6px;
+    font-weight: 650;
+    color: var(--fg-dim);
+  }
+  p { margin: 0 0 16px; }
+  strong { font-weight: 650; color: var(--fg); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  ul, ol { margin: 0 0 18px; padding-left: 1.35em; }
+  li { margin-bottom: 7px; }
+  li > ul, li > ol { margin-top: 7px; margin-bottom: 0; }
+
+  code {
+    font-family: ui-monospace, "SFMono-Regular", "Cascadia Code",
+                 "JetBrains Mono", Consolas, monospace;
+    font-size: .88em;
+    background: var(--code-bg);
+    padding: .12em .38em;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.66;
+    margin: 0 0 20px;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  /* ---------- 提示块 ---------- */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 22px;
+    font-size: 14.5px;
+  }
+  .callout.warn {
+    border-left-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .callout.ok {
+    border-left-color: var(--ok);
+    background: var(--ok-soft);
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout .lbl {
+    display: block;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--accent);
+  }
+  .callout.warn .lbl { color: var(--warn); }
+  .callout.ok .lbl { color: var(--ok); }
+
+  /* ---------- 表格 ---------- */
+  .tbl-wrap {
+    overflow-x: auto;
+    margin: 0 0 22px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: var(--panel-2);
+    font-weight: 650;
+    font-size: 12.5px;
+    letter-spacing: .02em;
+    color: var(--fg-dim);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  td code { white-space: nowrap; }
+
+  /* ---------- 图 ---------- */
+  figure {
+    margin: 26px 0 30px;
+    padding: 0;
+  }
+  .fig-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 16px 10px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 560px;
+  }
+  figcaption {
+    font-size: 12.5px;
+    color: var(--fg-faint);
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  /* SVG 通用类 —— 随主题变化 */
+  .f-frame   { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1.2; }
+  .f-soft    { fill: var(--panel-2); stroke: var(--line); stroke-width: 1.2; }
+  .f-accent  { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+  .f-ok      { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.4; }
+  .f-warn    { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.4; }
+  .f-purple  { fill: var(--purple-soft); stroke: var(--purple); stroke-width: 1.4; }
+  .t         { fill: var(--fg); font-size: 13px; font-weight: 600; }
+  .t-sm      { fill: var(--fg-dim); font-size: 11.5px; font-weight: 400; }
+  .t-xs      { fill: var(--fg-faint); font-size: 10.5px; font-weight: 400; }
+  .t-acc     { fill: var(--accent); font-size: 12px; font-weight: 650; }
+  .t-ok      { fill: var(--ok); font-size: 12px; font-weight: 650; }
+  .t-warn    { fill: var(--warn); font-size: 12px; font-weight: 650; }
+  .t-purple  { fill: var(--purple); font-size: 12px; font-weight: 650; }
+  .ln        { stroke: var(--line-strong); stroke-width: 1.4; fill: none; }
+  .ln-dash   { stroke: var(--line-strong); stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+  .ln-acc    { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+  .ln-warn   { stroke: var(--warn); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+  .mk        { fill: var(--line-strong); }
+  .b         { fill: var(--fg); font-weight: 650; }
+  .mk-acc    { fill: var(--accent); }
+  .lane      { fill: var(--panel-2); opacity: .55; }
+  .lane-sep  { stroke: var(--line); stroke-width: 1; }
+  text { font-family: system-ui, -apple-system, "PingFang SC",
+                     "Microsoft YaHei", sans-serif; }
+
+  /* ---------- 定义列表式速查 ---------- */
+  .kv {
+    display: grid;
+    grid-template-columns: minmax(120px, max-content) 1fr;
+    gap: 8px 22px;
+    font-size: 14px;
+    margin: 0 0 22px;
+  }
+  .kv dt {
+    font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--accent);
+    padding-top: 1px;
+  }
+  .kv dd { margin: 0; color: var(--fg-dim); }
+
+  hr.soft {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 40px 0;
+  }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 1px 7px;
+    border-radius: 20px;
+    letter-spacing: .02em;
+    vertical-align: 1px;
+  }
+  .pill.p0 { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .pill.p1 { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .pill.p2 { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+
+  footer.doc-foot {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--fg-faint);
+  }
+
+  @media (max-width: 900px) {
+    #toc {
+      position: static;
+      width: auto;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 20px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    #toc .toc-title { display: none; }
+    #toc a { border-left: none; border-bottom: 2px solid transparent; border-radius: 4px 4px 0 0; }
+    #toc a.active { border-left: none; border-bottom-color: var(--accent); }
+    #toc a.sub { display: none; }
+    main { margin-left: 0; padding: 32px 20px 80px; }
+    h1 { font-size: 26px; }
+    h2 { font-size: 21px; margin-top: 48px; }
+    body { font-size: 15px; }
+  }
+
+  @media print {
+    #toc { display: none; }
+    main { margin: 0; padding: 0; max-width: none; }
+    .fig-box { box-shadow: none; break-inside: avoid; }
+    h2 { break-after: avoid; }
+    figure { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="toc">
+  <div class="toc-title">目录</div>
+  <a href="#model">一句话模型</a>
+  <a href="#layers">1. 三层职责</a>
+  <a href="#discover">2. 设备发现</a>
+  <a href="#discover-flow" class="sub">发现与上报链路</a>
+  <a href="#oversell" class="sub">为什么不能超卖</a>
+  <a href="#allocate">3. 分配</a>
+  <a href="#allocate-flow" class="sub">Allocate 往返</a>
+  <a href="#allocate-payload" class="sub">三件套载荷</a>
+  <a href="#health">4. 状态检查</a>
+  <a href="#health-trap" class="sub">Unhealthy 的语义陷阱</a>
+  <a href="#operator">5. Operator 装了什么</a>
+  <a href="#operator-labels" class="sub">标签驱动的部署器</a>
+  <a href="#pitfalls">6. 五个高频故障</a>
+  <a href="#ppu">7. 映射到 PPU</a>
+  <a href="#appendix">8. 附录：命令与术语</a>
+</nav>
+
+<main>
+
+<header class="doc-head">
+  <div class="kicker">原理手册 · Device Plugin 生态</div>
+  <h1>GPU Operator 与 Device Plugin 工作原理</h1>
+  <p class="lede">
+    从「一台机器上插了 8 张卡」到「一个 Pod 里能跑 <code>nvidia-smi</code>」，
+    中间要经过发现、上报、调度、分配、注入五个环节。本文按这条链路拆开讲，
+    最后映射到本仓库的 PPU 实现上，看哪些地方同构、哪些地方有实质差异。
+  </p>
+  <div class="meta">
+    适用于 Kubernetes 1.24+ / device plugin API v1beta1 · 配套阅读：
+    <a href="../reference/crd-api.md">crd-api.md</a> ·
+    <a href="../reference/status-vocabulary.md">status-vocabulary.md</a> ·
+    <a href="../architecture/0001-system-overview.md">0001-system-overview.md</a>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="model"><span class="num">0</span>一句话模型</h2>
+
+<p>
+  <strong>对 Kubernetes 来说，GPU 不是一种神秘设备，它只是节点上的一个整数。</strong>
+</p>
+
+<p>
+  kubelet 在 <code>Node.Status</code> 里写一行 <code>nvidia.com/gpu: 8</code>，
+  调度器看见 8，就把 8 个「要 1 张卡」的 Pod 排上来。整个 GPU 生态要做的所有事，
+  归结起来就是让这个数字<strong>准确、可信、并且真的能兑现</strong>。
+</p>
+
+<p>三个角色各管一段，缺一环就出现「节点上有 8 张卡，但 Pod 一直 Pending」：</p>
+
+<ul>
+  <li><strong>GPU Operator</strong> —— 安装与巡检。装驱动、装运行时、装插件，然后一直盯着它们。它<em>不参与</em>每一次设备分配。</li>
+  <li><strong>Device Plugin</strong> —— 发现、分配、上报。数清有几张卡，Pod 要卡时告诉它具体是哪张，卡坏了随时上报。</li>
+  <li><strong>kubelet / containerd</strong> —— 执行。把 <code>/dev/nvidia3</code> 真正塞进容器。</li>
+</ul>
+
+<div class="callout">
+  <span class="lbl">先记住这句</span>
+  <p>
+    调度器只做整数减法，<strong>它永远不知道也不关心具体是哪张卡</strong>。
+    选卡的是 kubelet（或插件代选），把卡交出去的是 <code>Allocate</code>。
+    绝大多数「调度看起来正常、容器里没有卡」的问题，都出在这条分界线的后半段。
+  </p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="layers"><span class="num">1</span>三层职责：谁在什么时候出手</h2>
+
+<p>
+  把参与者按「集群决策层 / 节点执行层 / 物理硬件层」摆开，职责边界一眼就能看清。
+  注意图中 <code>kube-scheduler</code> 与 <code>kubelet</code> 之间<strong>没有</strong>直连——
+  它们通过 apiserver 上的 <code>Pod.spec.nodeName</code> 字段间接握手，这是理解后续所有流程的前提。
+</p>
+
+<figure>
+  <div class="fig-box">
+    <svg viewBox="0 0 900 470" role="img" aria-label="GPU 在 Kubernetes 中的三层职责架构图">
+      <defs>
+        <marker id="a1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk"/>
+        </marker>
+        <marker id="a1b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk-acc"/>
+        </marker>
+      </defs>
+
+      <!-- 集群层标签 -->
+      <text x="20" y="26" class="t-xs">集群控制面</text>
+
+      <!-- Pod spec -->
+      <rect x="610" y="38" width="262" height="62" rx="7" class="f-soft"/>
+      <text x="628" y="62" class="t">你的 Pod</text>
+      <text x="628" y="82" class="t-sm">limits: nvidia.com/gpu: 1</text>
+
+      <!-- apiserver -->
+      <rect x="352" y="38" width="228" height="62" rx="7" class="f-frame"/>
+      <text x="370" y="62" class="t">kube-apiserver</text>
+      <text x="370" y="82" class="t-sm">存 Pod / Node 对象</text>
+
+      <!-- scheduler -->
+      <rect x="40" y="38" width="250" height="62" rx="7" class="f-accent"/>
+      <text x="58" y="62" class="t">kube-scheduler</text>
+      <text x="58" y="82" class="t-sm">只读 Allocatable 做整数减法</text>
+
+      <!-- 箭头 -->
+      <line x1="610" y1="69" x2="586" y2="69" class="ln" marker-end="url(#a1)"/>
+      <line x1="352" y1="69" x2="296" y2="69" class="ln" marker-end="url(#a1)"/>
+      <text x="308" y="60" class="t-xs">watch</text>
+
+      <!-- 节点大框 -->
+      <rect x="40" y="150" width="830" height="190" rx="10" class="ln-dash" fill="none"/>
+      <text x="54" y="176" class="t-sm">Node（一台物理机）</text>
+
+      <!-- 四个节点内组件 -->
+      <rect x="62" y="188" width="168" height="128" rx="7" class="f-frame"/>
+      <text x="80" y="212" class="t">kubelet</text>
+      <text x="80" y="234" class="t-sm">Device Manager</text>
+      <text x="80" y="252" class="t-xs">决定「用哪张卡」</text>
+      <text x="80" y="272" class="t-xs">维护 checkpoint</text>
+      <text x="80" y="292" class="t-xs">写 Node.Status</text>
+
+      <rect x="262" y="188" width="172" height="128" rx="7" class="f-accent"/>
+      <text x="280" y="212" class="t">device plugin</text>
+      <text x="280" y="234" class="t-sm">发现 / 上报 / 分配</text>
+      <text x="280" y="252" class="t-xs">gRPC 长连接</text>
+      <text x="280" y="272" class="t-xs">ListAndWatch</text>
+      <text x="280" y="292" class="t-xs">Allocate</text>
+
+      <rect x="474" y="188" width="168" height="128" rx="7" class="f-frame"/>
+      <text x="492" y="212" class="t">containerd</text>
+      <text x="492" y="234" class="t-sm">runtime + runc</text>
+      <text x="492" y="252" class="t-xs">注入 /dev 节点</text>
+      <text x="492" y="272" class="t-xs">设 cgroup 白名单</text>
+      <text x="492" y="292" class="t-xs">挂驱动库</text>
+
+      <rect x="674" y="188" width="174" height="128" rx="7" class="f-purple"/>
+      <text x="692" y="212" class="t">GPU Operator</text>
+      <text x="692" y="234" class="t-sm">控制器 + DaemonSet</text>
+      <text x="692" y="252" class="t-xs">装驱动 / 运行时</text>
+      <text x="692" y="272" class="t-xs">部署并巡检插件</text>
+      <text x="692" y="292" class="t-xs">不参与单次分配</text>
+
+      <!-- 节点内连线 -->
+      <line x1="230" y1="240" x2="258" y2="240" class="ln-acc" marker-end="url(#a1b)"/>
+      <line x1="258" y1="264" x2="230" y2="264" class="ln-acc" marker-end="url(#a1b)"/>
+      <line x1="434" y1="236" x2="470" y2="236" class="ln" marker-end="url(#a1)"/>
+      <text x="442" y="228" class="t-xs">CRI</text>
+
+      <!-- scheduler 到 kubelet -->
+      <line x1="165" y1="100" x2="146" y2="184" class="ln" marker-end="url(#a1)"/>
+      <text x="60" y="132" class="t-xs">写 nodeName → apiserver 通知 kubelet</text>
+
+      <!-- 硬件层 -->
+      <rect x="300" y="386" width="420" height="60" rx="7" class="f-ok"/>
+      <text x="320" y="412" class="t">GPU 硬件</text>
+      <text x="320" y="432" class="t-sm">/dev/nvidia0..7 · nvidia.ko · nvidia-uvm</text>
+
+      <!-- plugin 到硬件（enumeration） -->
+      <line x1="352" y1="320" x2="392" y2="382" class="ln-dash" marker-end="url(#a1)"/>
+      <text x="238" y="356" class="t-xs">NVML / sysfs 枚举</text>
+
+      <!-- containerd 到硬件 -->
+      <line x1="558" y1="320" x2="520" y2="382" class="ln" marker-end="url(#a1)"/>
+      <text x="540" y="356" class="t-xs">设备节点挂载</text>
+    </svg>
+  </div>
+  <figcaption>图 1 · 三层职责与调用方向。实线为调用，虚线为只读探测。</figcaption>
+</figure>
+
+<p>一句话概括这张图的分工：</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>角色</th><th>回答的问题</th><th>失败时的表现</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>kube-scheduler</td><td>这个 Pod 该放到<strong>哪台机器</strong></td><td>Pod <code>Pending</code>，事件 <code>Insufficient nvidia.com/gpu</code></td></tr>
+    <tr><td>kubelet</td><td>放到这台机器后，用<strong>哪几张卡</strong></td><td>Pod <code>ContainerCreating</code> 卡住，事件 <code>failed to allocate</code></td></tr>
+    <tr><td>device plugin</td><td>这台机器<strong>有几张、能不能用</strong></td><td>节点容量为 0，或容量虚高但分配失败</td></tr>
+    <tr><td>containerd</td><td>怎么让容器<strong>真的看见</strong>这张卡</td><td>容器能起，但 <code>nvidia-smi</code> 报 <code>No devices were found</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  这个表可以直接当作排查顺序：<strong>先看 Pod 停在哪一态，再查对应那一层</strong>。
+  停在 <code>Pending</code> 就永远不要去看 device plugin 日志——那是调度问题，插件还没被叫到。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="discover"><span class="num">2</span>设备发现：三个被混在一起说的动作</h2>
+
+<p>
+  平时说「GPU 被发现了」，实际上包含三个相互独立的动作。它们分别解决
+  「这台机器有没有卡」「这台机器能用来跑什么」「这台机器现在能接几个活」。
+  把这三件事拆开，很多困惑会自己消失。
+</p>
+
+<h3>2.1 硬件枚举 —— 只在本机发生</h3>
+
+<p>
+  device plugin 启动时调用 NVML（也就是 <code>nvidia-smi</code> 背后的那个库），
+  拿到本机所有 GPU 的 UUID、显存、PCI 地址、MIG 切片和能力位。
+  非 NVIDIA 的实现走 <code>/sys/bus/pci/devices/*</code> 或厂商自己的字符设备。
+</p>
+
+<p>
+  这一步<strong>不涉及任何集群通信</strong>，纯粹是本机进程读本机硬件。
+  所以它失败时表现为「插件 Pod 起不来」，而不是「节点上没有资源」——
+  这两者的排查路径完全不同。
+</p>
+
+<h3>2.2 节点标签 —— 给调度器第二种能力</h3>
+
+<p>
+  NVIDIA 用 GFD（GPU Feature Discovery）把枚举结果写成节点标签：
+</p>
+
+<pre><code>nvidia.com/gpu.product=NVIDIA-A100-SXM4-40GB
+nvidia.com/gpu.count=8
+nvidia.com/gpu.memory=40960
+nvidia.com/mig.capable=true
+nvidia.com/cuda.driver.major=535</code></pre>
+
+<p>
+  这些标签的价值在于：调度器不再只能回答「节点上有没有卡」，而是能按
+  <strong>型号、显存、驱动版本</strong>挑机器。要 A100 不要 V100，写一个
+  <code>nodeSelector</code> 就够了，不需要在调度器里加任何逻辑。
+</p>
+
+<div class="callout">
+  <span class="lbl">注意</span>
+  <p>
+    标签<strong>不改变调度容量</strong>。你给节点打上
+    <code>nvidia.com/gpu.product=A100</code> 之后，容量仍然是 8，不会变成 16。
+    标签负责「筛选」，容量负责「计数」，两者是正交的。
+  </p>
+</div>
+
+<h3>2.3 数量上报 —— 唯一改变调度能力的一步</h3>
+
+<p>
+  device plugin 通过 <code>ListAndWatch</code> 告诉 kubelet 有几张可用。
+  这是三个动作里唯一会写进 <code>Node.Status</code>、唯一影响调度器判断的一步。
+</p>
+
+<figure>
+  <div class="fig-box">
+    <svg viewBox="0 0 900 420" role="img" aria-label="设备发现与容量上报链路泳道图">
+      <defs>
+        <marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk"/>
+        </marker>
+        <marker id="a2b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk-acc"/>
+        </marker>
+      </defs>
+
+      <!-- 三条泳道 -->
+      <rect x="60" y="14" width="250" height="386" rx="8" class="lane"/>
+      <rect x="380" y="14" width="250" height="386" rx="8" class="lane"/>
+      <rect x="700" y="14" width="180" height="386" rx="8" class="lane"/>
+
+      <!-- 泳道标题 -->
+      <rect x="60" y="14" width="250" height="44" rx="8" class="f-accent"/>
+      <text x="76" y="42" class="t">device plugin</text>
+      <rect x="380" y="14" width="250" height="44" rx="8" class="f-frame"/>
+      <text x="396" y="42" class="t">kubelet</text>
+      <rect x="700" y="14" width="180" height="44" rx="8" class="f-frame"/>
+      <text x="716" y="42" class="t">apiserver</text>
+
+      <!-- 步骤 1 -->
+      <rect x="76" y="80" width="218" height="52" rx="6" class="f-soft"/>
+      <text x="90" y="102" class="t-sm">① NVML 枚举</text>
+      <text x="90" y="120" class="t-xs">得到 []Device{ID, Health}</text>
+
+      <!-- 步骤 2 Register -->
+      <line x1="294" y1="146" x2="396" y2="146" class="ln-acc" marker-end="url(#a2b)"/>
+      <text x="321" y="138" class="t-xs">Register</text>
+      <rect x="396" y="120" width="218" height="52" rx="6" class="f-soft"/>
+      <text x="410" y="142" class="t-sm">② 记录 endpoint</text>
+      <text x="410" y="160" class="t-xs">resourceName + socket 路径</text>
+
+      <!-- 步骤 3 反向连接 -->
+      <line x1="396" y1="204" x2="294" y2="204" class="ln" marker-end="url(#a2)"/>
+      <text x="330" y="196" class="t-xs">dial</text>
+      <rect x="76" y="180" width="218" height="52" rx="6" class="f-soft"/>
+      <text x="90" y="202" class="t-sm">③ ListAndWatch 长连接</text>
+      <text x="90" y="220" class="t-xs">服务端流式推送</text>
+
+      <!-- 步骤 4 推送 -->
+      <line x1="294" y1="264" x2="396" y2="264" class="ln" marker-end="url(#a2)"/>
+      <text x="327" y="256" class="t-xs">stream</text>
+      <rect x="396" y="240" width="218" height="52" rx="6" class="f-soft"/>
+      <text x="410" y="262" class="t-sm">④ DeviceList</text>
+      <text x="410" y="280" class="t-xs">ID + Healthy 状态</text>
+
+      <!-- 步骤 5 写 Node -->
+      <line x1="614" y1="306" x2="716" y2="306" class="ln" marker-end="url(#a2)"/>
+      <text x="655" y="298" class="t-xs">更新</text>
+      <rect x="716" y="282" width="148" height="52" rx="6" class="f-ok"/>
+      <text x="730" y="304" class="t-sm">⑤ Node.Status</text>
+      <text x="730" y="322" class="t-xs">Capacity/Allocatable</text>
+
+      <!-- 底部注释 -->
+      <line x1="185" y1="344" x2="505" y2="344" class="ln-dash" marker-end="url(#a2)"/>
+      <text x="188" y="336" class="t-xs">设备变化时主动再推一次</text>
+      <text x="76" y="374" class="t-xs">卡拔出 / 损坏 / MIG 重切片 → 容量自动变化</text>
+    </svg>
+  </div>
+  <figcaption>图 2 · 发现与上报链路。注意注册方向：插件主动找 kubelet，kubelet 再连回插件。</figcaption>
+</figure>
+
+<p>这条链路有三个容易被忽略的设计细节：</p>
+
+<h3>这是一个由插件「反向连接」的协议</h3>
+
+<p>
+  kubelet 不会主动去找插件，而是插件先在 <code>/var/lib/kubelet/device-plugins/</code>
+  下创建一个 unix socket，再通过 gRPC 调用 kubelet 的
+  <code>Registration.Register</code> 上报自己：我叫 <code>nvidia.com/gpu</code>，
+  我的 socket 在哪儿。kubelet 记下之后，再<strong>反向连回</strong>这个 socket。
+</p>
+
+<p>
+  这样做的好处是 kubelet 完全不需要预知有哪些设备类型。任何新硬件——TPU、NPU、
+  FPGA、你们那套 PPU——都能用同一套机制接进来，kubelet 一行代码都不用改。
+</p>
+
+<h3><code>ListAndWatch</code> 是服务端流式推送</h3>
+
+<p>
+  kubelet 建立一条长连接，插件持续推送 <code>DeviceList</code>。
+  卡拔了、坏了、MIG 重新切片了，插件主动推一次新列表，容量随即变化，
+  <strong>不需要重启任何组件</strong>。这也是为什么「扩容后容量没变」
+  几乎总是插件侧的问题，而不是 kubelet 没刷新。
+</p>
+
+<h3>容量是「求和」的，不是「覆盖」的</h3>
+
+<p>
+  一个节点上可以同时有 <code>nvidia.com/gpu</code>、<code>nvidia.com/mig-1g.5gb</code>、
+  <code>alibabacloud.com/ppu</code> 等多个资源名，每个都来自不同的插件，
+  kubelet 把它们分别累加进 <code>Capacity</code> 和 <code>Allocatable</code>。
+  同一个资源名注册两次是错误——这会触发「重复上报」，后注册的会失败。
+</p>
+
+<h3 id="oversell">2.4 顺带解释一个必然的困惑：为什么 GPU 不能超卖</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th></th><th>CPU / 内存</th><th>GPU（扩展资源）</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>类型</td><td>可压缩（compressible）</td><td>不可压缩（integer）</td></tr>
+    <tr><td>超卖</td><td>可以，靠 cfs / oom 兜底</td><td>不行，整数记账</td></tr>
+    <tr><td>request 与 limit</td><td>可以不等</td><td><strong>必须相等</strong></td></tr>
+    <tr><td>调度依据</td><td>剩余可分配量</td><td>剩余整数个数</td></tr>
+    <tr><td>部分分配</td><td>0.1 核也可以</td><td>没有「0.5 张卡」</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  因为「半张卡」对进程没有意义：把同一块 GPU 的时间片切给两个容器，显存会被互相踩，
+  CUDA context 会冲突。所以扩展资源一律按整数计量，不可让渡。
+</p>
+
+<p>
+  实践上通常<strong>只写 <code>limits</code></strong>，apiserver 会自动把
+  <code>request</code> 补成同值。两边都写且不相等，Pod 直接被拒：
+</p>
+
+<pre><code>resources:
+  limits:
+    nvidia.com/gpu: 1     # 只写这个就够，request 自动 = 1
+  # requests:
+  #   nvidia.com/gpu: 1   # 写了就必须与 limits 相同</code></pre>
+
+<!-- ============================================================ -->
+<h2 id="allocate"><span class="num">3</span>分配：调度器点菜，插件上菜</h2>
+
+<p>
+  这里有个职责分工很多人会搞混：<strong>是调度器决定「哪个节点」，kubelet 决定
+  「哪张卡」，插件负责「怎么把卡交出去」。</strong> 调度器全程不参与选择具体 GPU，
+  它只做整数减法。
+</p>
+
+<figure>
+  <div class="fig-box">
+    <svg viewBox="0 0 900 300" role="img" aria-label="GPU 分配时序流程">
+      <defs>
+        <marker id="a3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk"/>
+        </marker>
+      </defs>
+
+      <!-- 四个阶段 -->
+      <rect x="30" y="34" width="190" height="76" rx="7" class="f-soft"/>
+      <text x="46" y="58" class="t-sm">① 调度</text>
+      <text x="46" y="78" class="t">kube-scheduler</text>
+      <text x="46" y="97" class="t-xs">从 8 减到 7，写 nodeName</text>
+
+      <rect x="250" y="34" width="190" height="76" rx="7" class="f-soft"/>
+      <text x="266" y="58" class="t-sm">② 触发</text>
+      <text x="266" y="78" class="t">kubelet</text>
+      <text x="266" y="97" class="t-xs">Device Manager 收到 Pod</text>
+
+      <rect x="470" y="34" width="190" height="76" rx="7" class="f-accent"/>
+      <text x="486" y="58" class="t-sm">③ 分配</text>
+      <text x="486" y="78" class="t">Allocate 调用</text>
+      <text x="486" y="97" class="t-xs">选定具体设备 ID</text>
+
+      <rect x="690" y="34" width="190" height="76" rx="7" class="f-ok"/>
+      <text x="706" y="58" class="t-sm">④ 注入</text>
+      <text x="706" y="78" class="t">containerd</text>
+      <text x="706" y="97" class="t-xs">CreateContainer 落盘</text>
+
+      <!-- 箭头 -->
+      <line x1="220" y1="72" x2="246" y2="72" class="ln" marker-end="url(#a3)"/>
+      <line x1="440" y1="72" x2="466" y2="72" class="ln" marker-end="url(#a3)"/>
+      <line x1="660" y1="72" x2="686" y2="72" class="ln" marker-end="url(#a3)"/>
+
+      <!-- 说明区 -->
+      <text x="30" y="146" class="t-sm">只认数字：Allocatable - 已分配</text>
+      <text x="30" y="164" class="t-xs">不知道也不关心用哪张卡</text>
+
+      <text x="250" y="146" class="t-sm">从可用池里挑 ID</text>
+      <text x="250" y="164" class="t-xs">可选：交给插件代选</text>
+      <text x="250" y="182" class="t-xs">（GetPreferredAllocation）</text>
+
+      <text x="470" y="146" class="t-sm">返回 env / devices / mounts</text>
+      <text x="470" y="164" class="t-xs">三件套缺一不可</text>
+
+      <text x="690" y="146" class="t-sm">用返回内容构造 OCI spec</text>
+      <text x="690" y="164" class="t-xs">device cgroup + bind mount</text>
+
+      <!-- 底部提示条 -->
+      <rect x="30" y="222" width="850" height="54" rx="7" class="f-warn"/>
+      <text x="48" y="245" class="t-warn">常见误解</text>
+      <text x="48" y="264" class="t-sm">调度成功 ≠ 分配成功。调度只保证「有整数可减」，卡此时可能已经被别的进程占着、或者驱动已经挂了。</text>
+    </svg>
+  </div>
+  <figcaption>图 3 · 分配四阶段。第 ③ 步是整条链路里最容易被低估的一步。</figcaption>
+</figure>
+
+<h3 id="allocate-payload">3.1 <code>Allocate</code> 的三件套：缺一样容器就拿不到卡</h3>
+
+<p>
+  <code>Allocate</code> 的返回值里装着三样东西。它们的消费者不同，
+  缺任何一样都会产生一个<strong>特征明确的报错</strong>：
+</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>返回内容</th><th>实际值示例</th><th>谁消费它</th><th>缺失时的报错</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Envs</code></td>
+      <td><code>NVIDIA_VISIBLE_DEVICES=GPU-3</code><br><code>CUDA_VISIBLE_DEVICES=3</code></td>
+      <td>containerd 的 nvidia hook / CDI</td>
+      <td>容器看见全部 8 张卡，多卡训练选错卡</td>
+    </tr>
+    <tr>
+      <td><code>Devices</code></td>
+      <td><code>/dev/nvidia3</code><br><code>/dev/nvidiactl</code><br><code>/dev/nvidia-uvm</code></td>
+      <td>runc，通过 cgroup device 白名单放行</td>
+      <td><code>No devices were found</code></td>
+    </tr>
+    <tr>
+      <td><code>Mounts</code></td>
+      <td>驱动库 <code>.so</code>、<code>nvidia-smi</code>、<code>libcuda</code></td>
+      <td>runc，绑定挂载</td>
+      <td><code>could not load libcuda.so</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  前两项决定「能不能<strong>看到</strong>这张卡」，第三项决定「能不能<strong>调用</strong>驱动」。
+  排查时直接检查 <code>Allocate</code> 的返回是否完整，比在容器里瞎猜快得多。
+</p>
+
+<div class="callout ok">
+  <span class="lbl">实用技巧</span>
+  <p>
+    容器起不来时，按这个顺序看，每一步都能快速排除一大片：
+  </p>
+  <pre style="margin:8px 0 0"><code>kubectl exec &lt;pod&gt; -- env | grep -i visible   # 有 env 吗
+kubectl exec &lt;pod&gt; -- ls /dev/nvidia*        # 有设备节点吗
+kubectl exec &lt;pod&gt; -- nvidia-smi -L          # 能调驱动吗</code></pre>
+</div>
+
+<h3>3.2 具体哪张卡由 kubelet 挑，不是调度器</h3>
+
+<p>
+  kubelet 从可用设备池里选 ID。如果插件实现了
+  <code>GetPreferredAllocation</code>，就交给插件来选——这是唯二能让「拓扑」影响分配的地方
+  （另一个是 <code>TopologyInfo</code> 字段，告诉 kubelet 某个设备属于哪个 NUMA 节点）。
+</p>
+
+<p>
+  所以一个关键结论：<strong>经典 GPU 调度是纯计数调度，天生不感知拓扑。</strong>
+  这是它和 DRA（Dynamic Resource Allocation）最大的差别。
+  两个 Pod 各要 4 张卡，调度器可能把跨 NUMA 的 4 张配给同一个 Pod，
+  而 NVLink 域内的带宽优势就浪费了——这不是 bug，是模型的边界。
+</p>
+
+<h3>3.3 <code>runtimeClassName</code> 是可选的，但不是无代价的</h3>
+
+<p>设备注入有两条技术路线，选哪条决定了你排查时该看什么：</p>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>路线</th><th>依赖</th><th>特征</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>legacy hook</td>
+      <td>containerd 配置里的 <code>nvidia-container-runtime</code> hook</td>
+      <td>靠 <code>NVIDIA_VISIBLE_DEVICES</code> 环境变量驱动，需 <code>runtimeClassName: nvidia</code></td>
+    </tr>
+    <tr>
+      <td>CDI</td>
+      <td><code>/var/run/cdi/</code> 下的 CDI spec 文件</td>
+      <td>只靠 device spec 注入，<strong>不需要</strong> <code>runtimeClassName</code></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  两种模式混用时最容易出现<strong>「env 里有卡、容器里没有」</strong>的错位：
+  插件按 CDI 语义返回了 device spec，但节点上 hook 还在生效，两边对同一个容器的
+  设备视图理解不一致。<strong>一个集群内固定用一种，别混。</strong>
+</p>
+
+<!-- ============================================================ -->
+<h2 id="health"><span class="num">4</span>状态检查：三条时间尺度</h2>
+
+<p>
+  GPU 的状态不是一个布尔值。它更像三条时间尺度上的体检报告，
+  各自回答不同的问题、各自有不同的人消费。
+</p>
+
+<figure>
+  <div class="fig-box">
+    <svg viewBox="0 0 900 360" role="img" aria-label="GPU 状态检查的三个层次">
+      <!-- 带 1 -->
+      <rect x="20" y="20" width="860" height="96" rx="8" class="f-soft"/>
+      <text x="40" y="46" class="t">毫秒级</text>
+      <text x="40" y="66" class="t-sm">运行时指标</text>
+      <text x="40" y="86" class="t-xs">DCGM exporter</text>
+      <text x="40" y="102" class="t-xs">:9400/metrics</text>
+
+      <line x1="180" y1="30" x2="180" y2="106" class="ln"/>
+
+      <text x="200" y="46" class="t-sm">观测：利用率 / 显存 / 温度 / 功耗 / ECC 计数</text>
+      <text x="200" y="68" class="t-sm">消费者：Prometheus → 告警 / 看板 / HPA</text>
+      <text x="200" y="90" class="t-xs">失效后果：只是看不见，不影响调度</text>
+
+      <!-- 带 2 -->
+      <rect x="20" y="132" width="860" height="96" rx="8" class="f-accent"/>
+      <text x="40" y="158" class="t">秒级</text>
+      <text x="40" y="178" class="t-sm">健康状态</text>
+      <text x="40" y="198" class="t-xs">device plugin</text>
+      <text x="40" y="214" class="t-xs">ListAndWatch</text>
+
+      <line x1="180" y1="142" x2="180" y2="218" class="ln"/>
+
+      <text x="200" y="158" class="t-sm">观测：每张卡 Healthy / Unhealthy</text>
+      <text x="200" y="180" class="t-sm">消费者：kubelet → 从 Allocatable 里扣掉</text>
+      <text x="200" y="202" class="t-xs">失效后果：容量虚高，新 Pod 分配到坏卡</text>
+
+      <!-- 带 3 -->
+      <rect x="20" y="244" width="860" height="96" rx="8" class="f-ok"/>
+      <text x="40" y="270" class="t">分钟级</text>
+      <text x="40" y="290" class="t-sm">端到端巡检</text>
+      <text x="40" y="310" class="t-xs">Operator validator</text>
+      <text x="40" y="326" class="t-xs">Job / Condition</text>
+
+      <line x1="180" y1="254" x2="180" y2="330" class="ln"/>
+
+      <text x="200" y="270" class="t-sm">观测：驱动能加载吗、运行时配置对吗、插件注册上了吗</text>
+      <text x="200" y="292" class="t-sm">消费者：运维 / 升级流程 / 节点 condition</text>
+      <text x="200" y="314" class="t-xs">失效后果：装完不知道装没装好</text>
+    </svg>
+  </div>
+  <figcaption>图 4 · 三条时间尺度，回答三个不同的问题。它们互不替代。</figcaption>
+</figure>
+
+<h3 id="health-trap">4.1 一个违反直觉但很重要的语义</h3>
+
+<div class="callout warn">
+  <span class="lbl">必须知道</span>
+  <p>
+    <strong>GPU 被标成 Unhealthy，Kubernetes 只会减少容量，不会杀掉正在用它的容器。</strong>
+  </p>
+  <p>
+    插件把某张卡标成 Unhealthy 后，kubelet 把 <code>allocatable</code> 从 8 改成 7，
+    节点从此少接一个活；但已经在跑的那个 Pod 仍然会跑着，可能对着一条已经出问题的卡
+    继续算错结果。
+  </p>
+</div>
+
+<p>
+  这不是设计缺陷，而是 device plugin 框架<strong>故意不覆盖</strong>的部分：
+  「检测到故障」和「决定驱逐业务」是两个不同权重的动作，后者应该由懂业务的人决定。
+  所以生产上必须另外配一层：
+</p>
+
+<ol>
+  <li>DCGM 的 XID 告警（<code>XID 79</code> = GPU 掉卡、<code>XID 48</code> = DBE 双比特错误）触发；</li>
+  <li>自建的 operator 或 Job 收到告警后，打污点、驱逐 Pod、隔离节点；</li>
+  <li>人工介入，<code>nvidia-smi -r</code> 复位或下线换卡。</li>
+</ol>
+
+<h3>4.2 排查时的固定顺序</h3>
+
+<p>四条命令，从上到下，不要跳步：</p>
+
+<pre><code># 1) 容量对吗？掉了说明插件在报告故障
+kubectl describe node &lt;node&gt; | grep -A2 "Allocatable" | grep gpu
+
+# 2) 插件在报什么？注册失败、NVML 打不开都在这里
+kubectl logs -n gpu-operator &lt;device-plugin-pod&gt; --tail=100
+
+# 3) kubelet 侧的注册 / 分配报错
+journalctl -u kubelet | grep -i -E "device|plugin|allocate"
+
+# 4) 硬件层真因
+nvidia-smi -q | grep -i -E "xid|ecc|retired"</code></pre>
+
+<p>
+  第 1 步是关键分叉：如果 <code>Allocatable</code> 里<strong>根本没有</strong>这个资源名，
+  说明插件没注册上，问题在第 2 步；如果<strong>少了几个</strong>，说明插件在正常工作、
+  只是报告了故障，问题在第 4 步。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="operator"><span class="num">5</span>GPU Operator 到底装了什么</h2>
+
+<p>
+  理解了上面三条链路，Operator 的组件清单就有了逻辑：它按<strong>依赖顺序</strong>
+  把每一环铺好，并且给节点打标签来声明「我这一环已经就绪」。
+</p>
+
+<figure>
+  <div class="fig-box">
+    <svg viewBox="0 0 900 340" role="img" aria-label="GPU Operator 组件依赖顺序">
+      <defs>
+        <marker id="a5" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk"/>
+        </marker>
+      </defs>
+
+      <!-- 五环 -->
+      <rect x="14" y="60" width="164" height="94" rx="7" class="f-accent"/>
+      <text x="30" y="84" class="t">driver</text>
+      <text x="30" y="104" class="t-sm">加载 nvidia.ko</text>
+      <text x="30" y="122" class="t-xs">容器内编译 / 加载</text>
+      <text x="30" y="140" class="t-xs">最慢的一环（分钟级）</text>
+
+      <rect x="192" y="60" width="164" height="94" rx="7" class="f-soft"/>
+      <text x="208" y="84" class="t">container-toolkit</text>
+      <text x="208" y="104" class="t-sm">改 containerd 配置</text>
+      <text x="208" y="122" class="t-xs">装 nvidia hook</text>
+      <text x="208" y="140" class="t-xs">生成 CDI spec</text>
+
+      <rect x="370" y="60" width="164" height="94" rx="7" class="f-soft"/>
+      <text x="386" y="84" class="t">device-plugin</text>
+      <text x="386" y="104" class="t-sm">发现 / 上报 / 分配</text>
+      <text x="386" y="122" class="t-xs">写 Node 容量</text>
+      <text x="386" y="140" class="t-xs">提供 Unhealthy 通路</text>
+
+      <rect x="548" y="60" width="164" height="94" rx="7" class="f-soft"/>
+      <text x="564" y="84" class="t">GFD</text>
+      <text x="564" y="104" class="t-sm">写节点标签</text>
+      <text x="564" y="122" class="t-xs">product / count</text>
+      <text x="564" y="140" class="t-xs">memory / mig.capable</text>
+
+      <rect x="726" y="60" width="158" height="94" rx="7" class="f-ok"/>
+      <text x="742" y="84" class="t">validator</text>
+      <text x="742" y="104" class="t-sm">端到端巡检</text>
+      <text x="742" y="122" class="t-xs">逐项验证可用性</text>
+      <text x="742" y="140" class="t-xs">失败则不标记就绪</text>
+
+      <!-- 箭头 -->
+      <line x1="178" y1="107" x2="188" y2="107" class="ln" marker-end="url(#a5)"/>
+      <line x1="356" y1="107" x2="366" y2="107" class="ln" marker-end="url(#a5)"/>
+      <line x1="534" y1="107" x2="544" y2="107" class="ln" marker-end="url(#a5)"/>
+      <line x1="712" y1="107" x2="722" y2="107" class="ln" marker-end="url(#a5)"/>
+
+      <!-- operator 编排层 -->
+      <rect x="14" y="196" width="870" height="56" rx="7" class="f-purple"/>
+      <text x="32" y="220" class="t">gpu-operator 控制器（Deployment）</text>
+      <text x="32" y="240" class="t-sm">watch ClusterPolicy + 节点标签 → 决定在哪些节点上铺哪些 DaemonSet</text>
+
+      <!-- 虚线连到各环 -->
+      <line x1="120" y1="196" x2="96" y2="158" class="ln-dash"/>
+      <line x1="274" y1="196" x2="274" y2="158" class="ln-dash"/>
+      <line x1="452" y1="196" x2="452" y2="158" class="ln-dash"/>
+      <line x1="630" y1="196" x2="630" y2="158" class="ln-dash"/>
+      <line x1="800" y1="196" x2="800" y2="158" class="ln-dash"/>
+
+      <text x="14" y="290" class="t-xs">另有可选的 dcgm-exporter（指标）与 mig-manager（MIG 切片），它们不在这条主依赖链上。</text>
+      <text x="14" y="312" class="t-xs">依赖是「标签驱动」的：上一环 ready，控制器才铺下一环。</text>
+    </svg>
+  </div>
+  <figcaption>图 5 · 五环主依赖链 + 编排层。任一环卡住，后面的都不会动。</figcaption>
+</figure>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>组件</th><th>形态</th><th>在链路里的位置</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>nvidia-driver</code></td><td>DaemonSet（容器内装驱动）</td><td>硬件层；加载 <code>nvidia.ko</code>、<code>nvidia-uvm</code></td></tr>
+    <tr><td><code>nvidia-container-toolkit</code></td><td>DaemonSet</td><td>节点层；改 containerd 配置、装 hook / CDI</td></tr>
+    <tr><td><code>nvidia-device-plugin</code></td><td>DaemonSet</td><td>发现与上报；就是前面那个库管员</td></tr>
+    <tr><td><code>gpu-feature-discovery</code></td><td>DaemonSet</td><td>打 <code>nvidia.com/gpu.product</code> 等标签</td></tr>
+    <tr><td><code>nvidia-dcgm-exporter</code></td><td>DaemonSet</td><td>状态检查；<code>:9400/metrics</code></td></tr>
+    <tr><td><code>nvidia-mig-manager</code></td><td>DaemonSet</td><td>MIG 机型把卡切成 <code>mig-1g.5gb</code> 等子资源</td></tr>
+    <tr><td><code>nvidia-operator-validator</code></td><td>DaemonSet / Job</td><td>巡检；逐项验证驱动、运行时、插件是否可用</td></tr>
+    <tr><td><code>gpu-operator</code> 控制器</td><td>Deployment</td><td>编排；watch <code>ClusterPolicy</code> 和节点标签</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="operator-labels">5.1 它本质上是一个「标签驱动的部署器」</h3>
+
+<p>
+  每个节点上 <code>nvidia.com/gpu.deploy.driver=true</code> 这类标签决定要不要铺驱动，
+  铺好之后组件自己回写 <code>nvidia.com/gpu.driver.ready=true</code>，下一环才动。
+  所以 Operator 出问题时，最快的手段是看节点标签卡在哪一环：
+</p>
+
+<pre><code>kubectl get node &lt;node&gt; -o json \
+  | jq '.metadata.labels | with_entries(select(.key|startswith("nvidia.com")))'</code></pre>
+
+<p>
+  标签停在 <code>deploy.*</code> 而没出现 <code>*.ready</code>，
+  就说明那一个 DaemonSet 没起来——问题被精确定位到某一环，不用瞎猜。
+</p>
+
+<div class="callout">
+  <span class="lbl">为什么这套设计值得学</span>
+  <p>
+    它把「该不该装」和「装好没有」拆成两组独立的标签，于是<strong>期望状态</strong>
+    （deploy）和<strong>观测状态</strong>（ready）可以在同一个对象上直接对比。
+    这比在控制器里维护一张内存中的进度表要健壮得多——重启控制器不会丢失进度，
+    因为进度就在节点标签里。
+  </p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="pitfalls"><span class="num">6</span>五个高频故障</h2>
+
+<h3>1 · <code>request</code> 没写或和 <code>limit</code> 不等</h3>
+<p>
+  Pod 直接被 apiserver 拒，或 <code>request</code> 被当成 0 调度到无卡节点。
+  <strong>只写 <code>limits</code> 最稳。</strong>
+</p>
+
+<h3>2 · 资源名写错</h3>
+<p>
+  <code>nvidia.com/gpu</code> 是约定，不是规定。本仓库的 PPU 用的是
+  <code>alibabacloud.com/ppu</code>，写错了调度器只会认为「这节点没有这种资源」，
+  报错信息是 <code>Insufficient alibabacloud.com/ppu</code>，看起来像节点没卡，
+  实际只是拼写不一致。
+</p>
+
+<h3>3 · <code>runtimeClassName</code> 缺失导致 env 有卡、容器里没卡</h3>
+<p>
+  先 <code>kubectl exec</code> 里看 <code>echo $CUDA_VISIBLE_DEVICES</code>，
+  再看 <code>/dev/nvidia*</code> 在不在，两个都在才轮到查驱动库。
+  顺序颠倒会浪费大量时间。
+</p>
+
+<h3>4 · 插件挂掉 = 节点瞬间无卡</h3>
+<p>
+  DaemonSet 重启通常几十秒恢复，期间新 Pod 全 <code>Pending</code>。
+  这也是「节点有 8 张卡但 Pending」最常见的原因——<strong>第一反应应该是看插件 Pod，
+  而不是看调度器</strong>。
+</p>
+
+<h3>5 · MIG 会改变资源名和计数方式</h3>
+<p>
+  开了 MIG，<code>nvidia.com/gpu</code> 就变成 0，资源变成
+  <code>nvidia.com/mig-1g.5gb</code>，容量按切片数算。
+  一张 A100 40GB 切成 7 个 <code>1g.5gb</code>，容量就是 7 而不是 1。
+  这一点没意识到，会以为是「扩容把卡弄丢了」。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="ppu"><span class="num">7</span>映射到本仓库的 PPU 实现</h2>
+
+<p>
+  上面讲的全是 NVIDIA 的实现。本仓库的 PPU 插件在「注册 → 上报 → 分配」这条主干上
+  和 NVIDIA <strong>完全同构</strong>，差异全部集中在三个地方：
+  <strong>失败可见性、健康通路、隔离强度</strong>。
+</p>
+
+<figure>
+  <div class="fig-box">
+    <svg viewBox="0 0 900 400" role="img" aria-label="NVIDIA 与 PPU 实现链路对照">
+      <defs>
+        <marker id="a6" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" class="mk"/>
+        </marker>
+      </defs>
+
+      <!-- NVIDIA 行 -->
+      <text x="14" y="34" class="t-sm">NVIDIA（GPU Operator 六环）</text>
+
+      <rect x="14" y="46" width="132" height="72" rx="6" class="f-soft"/>
+      <text x="26" y="68" class="t-xs">driver DS</text>
+      <text x="26" y="86" class="t-xs">容器内编译</text>
+      <text x="26" y="104" class="t-xs">nvidia.ko</text>
+
+      <rect x="154" y="46" width="132" height="72" rx="6" class="f-soft"/>
+      <text x="166" y="68" class="t-xs">toolkit DS</text>
+      <text x="166" y="86" class="t-xs">改 containerd</text>
+      <text x="166" y="104" class="t-xs">hook / CDI</text>
+
+      <rect x="294" y="46" width="132" height="72" rx="6" class="f-accent"/>
+      <text x="306" y="68" class="t-xs">device-plugin</text>
+      <text x="306" y="86" class="t-xs">NVML 枚举</text>
+      <text x="306" y="104" class="t-xs">UUID 作 ID</text>
+
+      <rect x="434" y="46" width="132" height="72" rx="6" class="f-soft"/>
+      <text x="446" y="68" class="t-xs">GFD</text>
+      <text x="446" y="86" class="t-xs">只跑 GPU 节点</text>
+      <text x="446" y="104" class="t-xs">product 标签</text>
+
+      <rect x="574" y="46" width="132" height="72" rx="6" class="f-soft"/>
+      <text x="586" y="68" class="t-xs">dcgm-exporter</text>
+      <text x="586" y="86" class="t-xs">XID 事件</text>
+      <text x="586" y="104" class="t-xs">→ Unhealthy</text>
+
+      <rect x="714" y="46" width="172" height="72" rx="6" class="f-soft"/>
+      <text x="726" y="68" class="t-xs">validator</text>
+      <text x="726" y="86" class="t-xs">端到端巡检</text>
+      <text x="726" y="104" class="t-xs">全链路验证</text>
+
+      <!-- PPU 行 -->
+      <text x="14" y="184" class="t-sm">PPU（本仓库三环）</text>
+
+      <rect x="14" y="196" width="132" height="72" rx="6" class="f-warn"/>
+      <text x="26" y="218" class="t-xs">宿主机装机</text>
+      <text x="26" y="236" class="t-xs">不在集群内</text>
+      <text x="26" y="254" class="t-xs">无 DaemonSet</text>
+
+      <rect x="294" y="196" width="132" height="72" rx="6" class="f-accent"/>
+      <text x="306" y="218" class="t-xs">ppu-device-plugin</text>
+      <text x="306" y="236" class="t-xs">glob 设备节点</text>
+      <text x="306" y="254" class="t-xs">序号作 ID</text>
+
+      <rect x="434" y="196" width="272" height="72" rx="6" class="f-ok"/>
+      <text x="446" y="218" class="t-xs">NFD + labeler（两层）</text>
+      <text x="446" y="236" class="t-xs">NFD 静态识别 PCI 1ded</text>
+      <text x="446" y="254" class="t-xs">labeler 写运行时标签</text>
+
+      <!-- 缺失标记 -->
+      <line x1="154" y1="130" x2="154" y2="190" class="ln-warn"/>
+      <text x="150" y="166" class="t-warn" text-anchor="end">无 toolkit</text>
+
+      <line x1="640" y1="130" x2="640" y2="190" class="ln-warn"/>
+      <text x="650" y="166" class="t-warn">无 dcgm 等价物</text>
+
+      <line x1="770" y1="130" x2="770" y2="190" class="ln-warn"/>
+      <text x="780" y="166" class="t-warn">无 validator</text>
+
+      <!-- 底部说明 -->
+      <text x="14" y="316" class="t-sm">缺的三环不是省掉了，是<tspan class="b">挪到装机流程里</tspan>去了：</text>
+      <text x="14" y="340" class="t-xs">驱动随镜像交付 → 不需要容器内编译，也不需要容器内 toolkit 改 containerd</text>
+      <text x="14" y="360" class="t-xs">代价：集群看不到「装机有没有装对」，只能靠 Pod 起不起来反向推断</text>
+    </svg>
+  </div>
+  <figcaption>图 6 · 两套实现的链路对照。PPU 更短，但短路掉的部分失去了可观测性。</figcaption>
+</figure>
+
+<h3>7.1 逐段映射</h3>
+
+<div class="tbl-wrap">
+<table>
+  <thead>
+    <tr><th>环节</th><th>NVIDIA 实现</th><th>PPU 实现</th><th>性质</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>驱动来源</td><td>Operator 的 driver DaemonSet，容器内编译加载</td><td>宿主机装机提供</td><td>架构差异</td></tr>
+    <tr><td>运行时接入</td><td>container-toolkit 改 containerd + RuntimeClass</td><td>无 hook，不改 containerd</td><td>PPU 更短</td></tr>
+    <tr><td>设备发现</td><td>NVML 枚举，UUID 作 ID</td><td><code>glob /dev/alixpu_ppu*</code>，序号作 ID</td><td>判据更弱</td></tr>
+    <tr><td>注册失败处理</td><td>默认 <code>--fail-on-init-error</code>，直接退出</td><td>重试 60s 后只打日志</td><td><strong>失败静默</strong></td></tr>
+    <tr><td>健康上报</td><td>NVML XID 事件 → Unhealthy</td><td><code>Ready</code> 恒为 true</td><td><strong>通路缺失</strong></td></tr>
+    <tr><td>容量上报</td><td><code>ListAndWatch</code> 推送</td><td>同接口，5s 轮询比对</td><td>等价</td></tr>
+    <tr><td>分配注入</td><td>env + <code>/dev</code> + 驱动库挂载</td><td>只注入 <code>/dev</code> 三节点</td><td>隔离更弱</td></tr>
+    <tr><td>拓扑偏好</td><td><code>GetPreferredAllocation</code> 按 NUMA</td><td>返回空结构体</td><td>未实现</td></tr>
+    <tr><td>节点标签</td><td>GFD，只跑 GPU 节点</td><td>NFD + labeler</td><td>PPU 更强</td></tr>
+    <tr><td>kubelet 重启</td><td>插件自重注册</td><td><code>watchKubelet</code> 3s 探测</td><td>等价</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>7.2 三条最该先处理的差异</h3>
+
+<h4><span class="pill p0">P0</span> 注册失败静默 —— 最坏的一种失败形态</h4>
+<p>
+  重试循环跑完只打一行 <code>klog.Error</code>，然后进程继续 <code>serve()</code> 空转。
+  结果是：Pod 显示 <code>Running 1/1</code>、<code>kubectl get pods</code> 一片全绿、
+  <code>kubectl describe node</code> 里干干净净没有资源名、业务 Pod 永远 <code>Pending</code>。
+  运维看到的现象是「调度器坏了」，而真相是插件根本没注册上。
+</p>
+<p>
+  NVIDIA 在这里用 <code>--fail-on-init-error</code>（默认 true）：NVML 起不来就直接
+  <code>os.Exit</code>，Pod 立刻 <code>CrashLoopBackOff</code>，故障自己暴露出来。
+  修法是在重试循环之后加 <code>os.Exit(1)</code>，<strong>一行代码</strong>。
+</p>
+
+<h4><span class="pill p1">P1</span> 健康通路是死代码 —— 不是弱，是不存在</h4>
+<p>
+  <code>discover()</code> 里每个设备都写成 <code>Ready: true</code>，没有任何地方会改它；
+  <code>sameDevices</code> 比较 <code>Ready</code> 但后者恒等，条件永远为假；
+  <code>if !d.Ready</code> 这个分支永远进不去。所以 <code>ListAndWatch</code>
+  只能感知<strong>卡数变化</strong>，完全无法上报 Unhealthy。
+</p>
+<p>
+  不建议照抄 NVML 事件——不依赖 SDK 才能真正版本无关。低成本做法是在
+  <code>discover()</code> 里加一次 <code>open()</code> 探测：设备节点还在但驱动拒绝，
+  就是「卡坏了」的可靠信号，零依赖、零 SDK。
+</p>
+
+<h4><span class="pill p2">P2</span> 隔离强度：缺 env，ctl 共享可写</h4>
+<p>
+  <code>Allocate</code> 只返回 <code>Devices</code>，<code>Envs</code> 和
+  <code>Mounts</code> 都是空的。后果是容器内看不到「我只分到一张卡」，
+  多卡训练里靠卡序号推 <code>local_rank</code> 的代码可能选错卡。
+  更值得注意的是控制节点以读写方式注入每个容器——如果它支持 reset，
+  多租户下就能互相干扰。
+</p>
+
+<div class="callout warn">
+  <span class="lbl">建议先做的一件事</span>
+  <p>
+    用两个容器实测：容器 1 跑长任务，容器 2 里执行 reset 命令，看能不能把容器 1 的卡
+    重置掉。<strong>如果确实能，这是个需要在文档里明确警告的边界，而不是一个待优化项。</strong>
+  </p>
+</div>
+
+<h3>7.3 一处 PPU 明确强于 NVIDIA</h3>
+
+<p>
+  labeler 的标签体系把职责拆成三层：NFD（静态识别 PCI 设备）、labeler（运行时状态）、
+  plugin（资源容量），边界写得很清楚。而 GFD 只调度到 GPU 节点，所以 NVIDIA 集群里
+  「明确没有 GPU」只能用 <code>!has(nvidia.com/gpu.product)</code> 反向表达，
+  而 <code>has</code>/<code>!has</code> 在亲和性里比正选脆弱得多——
+  节点加了新标签就可能翻转。
+</p>
+
+<p>
+  这套三层拆分比照抄 GFD 更好，<strong>不用动</strong>。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="appendix"><span class="num">8</span>附录：命令与术语</h2>
+
+<h3>8.1 排障命令速查</h3>
+
+<pre><code># 节点容量与已分配
+kubectl describe node &lt;node&gt; | grep -A6 "Capacity\|Allocatable"
+
+# 哪些 Pod 占了卡
+kubectl get pods -A -o json | jq -r '.items[] | select(.spec.containers[]?.resources.limits["nvidia.com/gpu"] != null) | "\(.metadata.namespace)/\(.metadata.name)"'
+
+# 节点上所有相关标签
+kubectl get node &lt;node&gt; --show-labels | tr ',' '\n' | grep -E "nvidia|ppu|feature"
+
+# 插件是否注册成功（kubelet 侧）
+journalctl -u kubelet | grep -i "registration\|device plugin"
+
+# 宿主机上设备节点
+ls -l /dev/nvidia* /dev/alixpu* 2&gt;/dev/null
+
+# 驱动层真因
+nvidia-smi -q | grep -i -E "xid|ecc mode|retired pages"</code></pre>
+
+<h3>8.2 术语表</h3>
+
+<div class="kv">
+  <dt>device plugin</dt>
+  <dd>kubelet 的扩展机制，让厂商自己上报和分配设备。通过 gRPC 通信，不需要改 kubelet。</dd>
+
+  <dt>ListAndWatch</dt>
+  <dd>插件到 kubelet 的服务端流式推送，报告设备列表和健康状态。</dd>
+
+  <dt>Allocate</dt>
+  <dd>kubelet 到插件的调用，返回 env / devices / mounts 三件套，决定容器里能看见什么。</dd>
+
+  <dt>扩展资源</dt>
+  <dd>Kubernetes 里自定义的整数资源类型，不可压缩、不可超卖、request 必须等于 limit。</dd>
+
+  <dt>GFD</dt>
+  <dd>GPU Feature Discovery，把枚举结果写成节点标签，供 nodeSelector / affinity 使用。</dd>
+
+  <dt>NFD</dt>
+  <dd>Node Feature Discovery，通用的节点特征发现框架，GFD 建立在它之上。</dd>
+
+  <dt>CDI</dt>
+  <dd>Container Device Interface，用声明式 spec 描述设备注入，替代环境变量驱动的 hook。</dd>
+
+  <dt>MIG</dt>
+  <dd>Multi-Instance GPU，把一张卡硬切成多个独立实例，改变资源名与计数方式。</dd>
+
+  <dt>DRA</dt>
+  <dd>Dynamic Resource Allocation，用 ResourceClaim 表达「要什么样的卡」，替代整数计数模型。</dd>
+
+  <dt>XID</dt>
+  <dd>NVIDIA 驱动的错误码。<code>XID 79</code> = 掉卡，<code>XID 48</code> = 双比特 ECC 错误。</dd>
+</div>
+
+<h3>8.3 进一步阅读</h3>
+
+<ul>
+  <li><a href="../architecture/0001-system-overview.md">0001 · 系统概览</a> —— 本仓库的整体架构</li>
+  <li><a href="../architecture/0003-module-division.md">0003 · 模块划分</a> —— 模块边界与依赖方向</li>
+  <li><a href="../architecture/0005-comparison.md">0005 · 与官方实现对比</a> —— 逐项差异</li>
+  <li><a href="../reference/crd-api.md">crd-api.md</a> —— <code>PPUClusterPolicy</code> 字段级参考</li>
+  <li><a href="../reference/status-vocabulary.md">status-vocabulary.md</a> —— Phase / Reason / Condition 词表</li>
+  <li><a href="../reference/node-contract.md">node-contract.md</a> —— 节点标签与注解契约</li>
+</ul>
+
+<footer class="doc-foot">
+  本文档描述的是 device plugin 生态的通用原理，第 7 节的代码位置引用对应当前仓库版本。
+  原理部分不随本项目演进；PPU 对照部分若代码变更需同步更新。
+</footer>
+
+</main>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var targets = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  function onScroll() {
+    var idx = 0;
+    var y = window.scrollY + 90;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i].offsetTop <= y) idx = i;
+    }
+    links.forEach(function (a) { a.classList.remove('active'); });
+    if (links[idx]) links[idx].classList.add('active');
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

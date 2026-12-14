@@ -29,11 +29,11 @@
 
 | # | 组件 | 跑在哪 | 做什么 | 默认 |
 |---|---|---|---|---|
-| 1 | `nodeFeature` | ConfigMap + NodeFeatureRule（NFD 本体复用集群已有安装） | 识别 PCI `1ded`、放宽 `deviceClassWhitelist`、产出 `ppu.alibabacloud.com/device=true`。NFD 缺失时置 `NFDNotInstalled` 并指向 `deploy/nfd/` | enabled |
+| 1 | `nodeFeature` | NodeFeatureRule（NFD 本体复用集群已有安装） | 识别 PCI `1ded` + class `0302`、产出 `ppu.alibabacloud.com/device=true`。**不建 NFD worker 的 ConfigMap**（跨 namespace 挂不进去）；NFD 缺失时置 `NFDNotInstalled` 并指向 `deploy/nfd/` | enabled |
 | 2 | `driver` | DaemonSet（PPU 节点） | **校验**宿主机 KMD：`/sys/module/alixpu/version`、`alipci/alixpu/alixpu_peermem` 三模块、`/dev/alixpu{,_ctl}`。`mode: auto/managed` 时额外渲染特权 installer，宿主机没有驱动才通过容器安装；`host` 只校验、不安装 | enabled |
 | 3 | `devicePlugin` | DaemonSet（PPU 节点） | 上报 `alibabacloud.com/ppu`，`Allocate` 注入 `/dev` 节点，监视 kubelet socket | enabled |
 | 4 | `labeler` | DaemonSet（PPU 节点） | 写 `ppu.alibabacloud.com/gpu.*` 一族标签；非 PPU 节点不运行 labeler | enabled |
-| 5 | `topology` | 与 labeler 同进程（PPU 节点） | 读 sysfs PCIe/NUMA，写 `ppu.alibabacloud.com/topology` 注解；为调度器/拓扑感知提供数据 | enabled |
+| 5 | `topology` | 与 device plugin 同进程（`ppu-agent`，不产生独立对象） | 读 sysfs PCIe/NUMA，写 `ppu.alibabacloud.com/topology` 注解；为调度器/拓扑感知提供数据 | enabled |
 | 6 | `metrics` | Service（PPU 节点） | 轻量内置 exporter：DCGM 兼容指标（`DCGM_FI_DEV_*`），`/metrics` 文本暴露，无需 Prometheus 客户端库 | enabled |
 | 7 | `exporter` | DaemonSet（PPU 节点） | 复用官方 AI Stack/DCGM exporter 镜像，`:9400` 上报更丰富的指标；与内置 exporter 可同时存在，按需抓取 | enabled |
 | 8 | `validator` | Job（每个 PPU 节点一次） | 部署后验收：能起 Pod、能看到分配的卡、`ppu-smi -L` 数量正确 | enabled |
@@ -168,7 +168,7 @@ helm install t-head-gpu-operator deploy/helm/t-head-gpu-operator \
 ```
 api/v1alpha1/          CRD 类型（PPUClusterPolicy）
 cmd/manager/           控制面入口（controller-runtime）
-cmd/agent/             节点面入口（一个二进制，--mode 切换五个子系统）
+cmd/agent/             节点面入口（一个二进制，7 个 --mode；all = device-plugin + 内置 exporter + topology 三个子系统）
 internal/controller/   收敛循环：组件编排、状态聚合、节点统计
 internal/component/    八个组件，各自独占自己的 manifest 模板
 internal/ppu/          设备发现层：sysfs / procfs / ppu-smi / Rdev 校验
@@ -178,10 +178,21 @@ internal/exporter/     DCGM 兼容指标
 internal/validator/    七组前置/后置检查
 internal/topology/     NUMA / PCIe 拓扑
 deploy/                CRD、RBAC、控制面、样例
-docs/                  architecture/ 与 decisions/
+docs/                  architecture/ decisions/ reference/ guides/
 ```
 
 模块边界与依赖方向见 [docs/architecture/0003-module-division.md](docs/architecture/0003-module-division.md)。
+
+**查文档去哪：**
+
+| 想知道 | 看 |
+|---|---|
+| device plugin 和 GPU Operator 到底怎么工作（图文原理） | [docs/guides/gpu-operator-and-device-plugin.html](docs/guides/gpu-operator-and-device-plugin.html) |
+| CRD 某个字段什么意思、默认值是什么 | [docs/reference/crd-api.md](docs/reference/crd-api.md) |
+| `status` 里一个 reason 是什么意思、该怎么处理 | [docs/reference/status-vocabulary.md](docs/reference/status-vocabulary.md) |
+| 节点上会多出哪些标签/注解/条件、Pod 里有哪些变量 | [docs/reference/node-contract.md](docs/reference/node-contract.md) |
+| 怎么装、怎么迁移、怎么回切官方插件 | [docs/deployment.md](docs/deployment.md) |
+| 为什么这么设计（不装驱动、没有 toolkit、单二进制） | [docs/decisions/](docs/decisions/) |
 
 ---
 
@@ -244,6 +255,6 @@ NFD 命名空间/标签、`/etc/ppu` 可选挂载、agent 基础镜像。
 
 ---
 
-## 8. 许可证
+## 9. 许可证
 
 Apache-2.0。

@@ -1,4 +1,11 @@
-# 官方 PPU exporter 与内置 exporter 的对比基线
+# 参考文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [`crd-api.md`](crd-api.md) | `PPUClusterPolicy` 字段级参考：默认值、镜像解析优先级、`state` 三态、`common` 合并规则、每个组件渲染出的 K8s 对象、节点亲和性四键矩阵 |
+| [`status-vocabulary.md`](status-vocabulary.md) | Phase / ComponentState / Reason / Node Condition 四套词表，含「声明了但不会产出」的 Reason 与告警写法 |
+| [`node-contract.md`](node-contract.md) | 节点标签、注解、condition 与 Pod 内环境变量契约（对外 SLA） |
+| [`official-vs-operator.md`](official-vs-operator.md) | 官方 `ppu-exporter` 与内置 exporter 的指标对比快照 |
 
 节点标签、注解、condition 和 Pod 环境变量契约见
 [`node-contract.md`](node-contract.md)。
