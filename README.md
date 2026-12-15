@@ -188,6 +188,9 @@ docs/                  architecture/ decisions/ reference/ guides/
 | 想知道 | 看 |
 |---|---|
 | device plugin 和 GPU Operator 到底怎么工作（图文原理） | [docs/guides/gpu-operator-and-device-plugin.html](docs/guides/gpu-operator-and-device-plugin.html) |
+| 想看代码里那些 client 调用在干什么（apiserver / kubelet / list-watch 入门） | [docs/guides/kubernetes-client-tutorial.html](docs/guides/kubernetes-client-tutorial.html) |
+| 想搞懂 gRPC 与 kubelet 的 device plugin 协议（怎么连、怎么被调、怎么排障） | [docs/guides/grpc-and-kubelet-device-plugin.html](docs/guides/grpc-and-kubelet-device-plugin.html) |
+| 每个 Pod 干什么、为什么没被调度、Pod 之间靠什么交接 | [docs/reference/pod-map.md](docs/reference/pod-map.md) |
 | CRD 某个字段什么意思、默认值是什么 | [docs/reference/crd-api.md](docs/reference/crd-api.md) |
 | `status` 里一个 reason 是什么意思、该怎么处理 | [docs/reference/status-vocabulary.md](docs/reference/status-vocabulary.md) |
 | 节点上会多出哪些标签/注解/条件、Pod 里有哪些变量 | [docs/reference/node-contract.md](docs/reference/node-contract.md) |

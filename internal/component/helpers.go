@@ -54,8 +54,10 @@ func TargetNamespace(p *v1alpha1.PPUClusterPolicy, fallback string) string {
 	return fallback
 }
 
-// AllTolerations tolerates every taint. Only used by the labeler, which must run
-// on every node to be able to write installed=false.
+// AllTolerations tolerates every taint. Used by components that must reach
+// nodes the operator does not control: the labeler (PPU nodes may be tainted),
+// the driver installer (a cordoned or dedicated node still needs its KMD) and
+// the exporter (it must report on unhealthy nodes too).
 func AllTolerations() []corev1.Toleration {
 	return []corev1.Toleration{{
 		Operator: corev1.TolerationOpExists,

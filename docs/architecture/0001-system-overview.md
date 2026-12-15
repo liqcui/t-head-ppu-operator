@@ -42,21 +42,25 @@
 ## 3. 组件依赖图（决定收敛顺序）
 
 ```
-nodeFeature ──► driver ──► devicePlugin ──► validator
-    │              │              ▲
-    ├──► labeler   ├──► topology ─┤
-    │              ├──► metrics ──┤
-    │              └──► exporter ─┘
+nodeFeature ──► driver ──► devicePlugin ──┬──► topology
+                                          ├──► metrics
+                                          ├──► exporter
+                                          └──► validator ◄── labeler
 ```
+
+箭头方向是「左边 Ready 了右边才 Apply」，与各组件 `DependsOn()` 的返回值一致。
 
 读法：
 
 - `nodeFeature` 是唯一不需要前置的组件——它负责让后面所有组件能被调度到正确的节点上（NFD 打出 `pci-0302_1ded.present` / `thead.com/ppu.present`）。
 - `driver` 是**闸门**：校验不过时，`devicePlugin` 不启动，节点被标 `gpu.ready=false`。宁可不上报，也不上报一张用不了的卡（沿用原插件的判断）。
-- `labeler` 只跑在 PPU 节点（nodeAffinity 选择 nodeFeature 打出的标签），不依赖 driver；这样 KMD 坏掉时它仍能写 `installed=false`。
+- `labeler` 只跑在 PPU 节点（nodeAffinity 选择 nodeFeature 打出的标签），**不依赖 driver**；这样 KMD 坏掉时它仍能写 `installed=false`。它是 `validator` 的第二个前置。
 - `topology`/`metrics`/`exporter` 依赖 `devicePlugin`，但彼此独立，可以并行。
 - `exporter` 复用官方 AI Stack/DCGM exporter 镜像；`metrics` 是内置轻量 exporter，两者可同时存在。
-- `validator` 最后跑：它验的是「整条链路」，不是单组件。
+- `validator` 最后跑：它验的是「整条链路」，不是单组件，所以同时依赖 `devicePlugin`（要有卡可分配）和 `labeler`（要有标签）。
+
+Pod 级的对应关系、每个 Pod 的调度闸门与读写介质，见
+[`docs/reference/pod-map.md`](../reference/pod-map.md)。
 
 ## 4. 一次 Reconcile 做了什么
 

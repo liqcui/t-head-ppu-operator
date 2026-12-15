@@ -2,6 +2,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [`pod-map.md`](pod-map.md) | **Pod 地图**：7 个 Pod 各自负责什么、按什么条件被调度、彼此靠哪 6 个共享介质交接（标签 / 条件 / 注解 / facts / 设备 / socket），含读写矩阵与按现象定位的排障表 |
 | [`crd-api.md`](crd-api.md) | `PPUClusterPolicy` 字段级参考：默认值、镜像解析优先级、`state` 三态、`common` 合并规则、每个组件渲染出的 K8s 对象、节点亲和性四键矩阵 |
 | [`status-vocabulary.md`](status-vocabulary.md) | Phase / ComponentState / Reason / Node Condition 四套词表，含「声明了但不会产出」的 Reason 与告警写法 |
 | [`node-contract.md`](node-contract.md) | 节点标签、注解、condition 与 Pod 内环境变量契约（对外 SLA） |
